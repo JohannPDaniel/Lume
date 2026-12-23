@@ -1,8 +1,19 @@
 import { createAI, saveWeights, trainAI } from "./ai.ts";
+import { config } from "./config.ts";
 
-const ai = await createAI(2, "data/memory.jsonl", "data/weights.json");
+const ai = await createAI(
+  config.inputCount,
+  config.memoryPath,
+  config.weightsPath,
+);
 
-const training = await trainAI(ai, "data/examples.json", 0.1, 1000);
+const training = await trainAI(
+  ai,
+  config.examplesPath,
+  config.learningRate,
+  config.epochs,
+);
+
 console.log(training);
 console.log(ai.memory.entries.length);
 

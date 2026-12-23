@@ -23,6 +23,7 @@ import {
   createReadFileTool,
   createTools,
   createWriteFileTool,
+  resolveAllowedPath,
   type ToolInput,
   type Tools,
 } from "./tools.ts";
@@ -81,10 +82,11 @@ async function observe(toolInput: ToolInput): Promise<number[]> {
     throw new Error("Informe o caminho do arquivo.");
   }
 
+  const allowedPath = resolveAllowedPath(path);
   let fileExists = 1;
 
   try {
-    await access(path);
+    await access(allowedPath);
   } catch (error) {
     const code =
       typeof error === "object" && error !== null && "code" in error
@@ -108,7 +110,30 @@ export async function stepAI(
   ai: AI,
   toolInput: ToolInput,
 ): Promise<ActionResult> {
-  const inputs = await observe(toolInput);
+  let inputs: number[];
+
+  try {
+    inputs = await observe(toolInput);
+  } catch (error) {
+    const actionResult: ActionResult = {
+      action: "observar",
+      result: `Erro: ${error instanceof Error ? error.message : String(error)}`,
+      ok: false,
+    };
+
+    const entry = remember(
+      ai.memory,
+      actionResult.action,
+      toolInput,
+      actionResult.result,
+      actionResult.ok,
+    );
+    await saveMemoryEntry(entry, ai.memoryPath);
+    await saveWeights(ai);
+
+    return actionResult;
+  }
+  
   const actionResult = await act(ai.agent, ai.tools, inputs, toolInput);
 
   const entry = remember(

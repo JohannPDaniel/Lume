@@ -1,4 +1,6 @@
 import { access, readFile, writeFile } from "node:fs/promises";
+import { resolve, sep } from "node:path";
+import { config } from "./config.ts";
 
 export type ToolInput = Readonly<Record<string, string>>;
 
@@ -41,7 +43,7 @@ export function createReadFileTool(): Tool {
         throw new Error("Informe o caminho do arquivo.");
       }
 
-      return readFile(path, "utf8");
+      return readFile(resolveAllowedPath(path), "utf8");
     },
   };
 }
@@ -61,8 +63,11 @@ export function createWriteFileTool(): Tool {
         throw new Error("Informe o conteúdo do arquivo.");
       }
 
-      await writeFile(path, content, { encoding: "utf8", flag: "wx" });
-      
+      await writeFile(resolveAllowedPath(path), content, {
+        encoding: "utf8",
+        flag: "wx",
+      });
+
       return `Arquivo escrito: ${path}`;
     },
   };
@@ -83,8 +88,8 @@ export function createEditFileTool(): Tool {
         throw new Error("Informe o conteúdo do arquivo.");
       }
 
-      await access(path);
-      await writeFile(path, content, "utf8");
+      await access(resolveAllowedPath(path));
+      await writeFile(resolveAllowedPath(path), content, "utf8");
 
       return `Arquivo editado: ${path}`;
     },
@@ -101,7 +106,26 @@ export function createAskTool(): Tool {
         throw new Error("Informe o caminho do arquivo.");
       }
 
+      resolveAllowedPath(path);
+
       return `O que devo escrever em ${path}?`;
     },
   };
+}
+
+export function resolveAllowedPath(path: string): string {
+  const workspacePath = resolve(config.workspacePath);
+  const targetPath = resolve(path);
+
+  const workspaceCheck = workspacePath.toLowerCase();
+  const targetCheck = targetPath.toLowerCase();
+
+  if (
+    targetCheck !== workspaceCheck &&
+    !targetCheck.startsWith(workspaceCheck + sep)
+  ) {
+    throw new Error(`Caminho fora da pasta permitida: ${path}`);
+  }
+
+  return targetPath;
 }

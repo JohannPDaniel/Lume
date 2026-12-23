@@ -27,3 +27,13 @@
 {"action":"perguntar","input":{"path":"teste-pergunta-2.txt"},"result":"O que devo escrever em teste-pergunta-2.txt?","ok":true,"createdAt":"2026-12-23T14:03:22.794Z"}
 {"action":"escrever","input":{"path":"teste-pergunta-2.txt","content":"texto respondido para a Lume"},"result":"Arquivo escrito: teste-pergunta-2.txt","ok":true,"createdAt":"2026-12-23T14:03:46.712Z"}
 {"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T14:04:19.428Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T14:09:43.673Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T14:14:41.121Z"}
+{"action":"escrever","input":{"path":"workspace/teste-pasta-1.txt","content":"primeira prova da pasta permitida"},"result":"Erro: ENOENT: no such file or directory, open 'C:\\Users\\Microsoft\\Desktop\\Lume\\workspace\\teste-pasta-1.txt'","ok":false,"createdAt":"2026-12-23T14:25:12.548Z"}
+{"action":"ler","input":{"path":"src/main.ts"},"result":"Erro: Caminho fora da pasta permitida: src/main.ts","ok":false,"createdAt":"2026-12-23T14:25:49.378Z"}
+{"action":"escrever","input":{"path":"../fora.txt","content":"não deve criar"},"result":"Erro: Caminho fora da pasta permitida: ../fora.txt","ok":false,"createdAt":"2026-12-23T14:26:12.474Z"}
+{"action":"perguntar","input":{"path":"../pergunta-fora.txt"},"result":"Erro: Caminho fora da pasta permitida: ../pergunta-fora.txt","ok":false,"createdAt":"2026-12-23T14:26:42.465Z"}
+{"action":"escrever","input":{"path":"workspace/teste-pasta-1.txt","content":"primeira prova da pasta permitida"},"result":"Erro: ENOENT: no such file or directory, open 'C:\\Users\\Microsoft\\Desktop\\Lume\\workspace\\teste-pasta-1.txt'","ok":false,"createdAt":"2026-12-23T14:27:28.794Z"}
+{"action":"escrever","input":{"path":"workspace/teste-pasta-1.txt","content":"primeira prova da pasta permitida"},"result":"Arquivo escrito: workspace/teste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T14:29:07.975Z"}
+{"action":"observar","input":{"path":"src/main.ts"},"result":"Erro: Caminho fora da pasta permitida: src/main.ts","ok":false,"createdAt":"2026-12-23T14:33:48.489Z"}
+{"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T14:34:07.115Z"}

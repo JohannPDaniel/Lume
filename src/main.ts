@@ -1,7 +1,12 @@
 import { createInterface } from "node:readline/promises";
 import { createAI, saveWeights, stepAI } from "./ai.ts";
+import { config } from "./config.ts";
 
-const ai = await createAI(2, "data/memory.jsonl", "data/weights.json");
+const ai = await createAI(
+  config.inputCount,
+  config.memoryPath,
+  config.weightsPath,
+);
 
 const filePath = process.argv[2];
 
@@ -19,7 +24,7 @@ const actionResult = await stepAI(ai, toolInput);
 console.log(actionResult.action);
 console.log(actionResult.result);
 
-if (actionResult.action === "perguntar") {
+if (actionResult.action === "perguntar" && actionResult.ok) {
   const readline = createInterface({
     input: process.stdin,
     output: process.stdout,

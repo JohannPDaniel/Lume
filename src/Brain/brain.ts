@@ -64,24 +64,47 @@ export function train(
   learningRate: number,
   epochs: number,
 ): void {
+  if (examples.length === 0) {
+    return;
+  }
+
   for (let epoch = 0; epoch < epochs; epoch++) {
+    const weightGradients: number[] = [];
+    for (let index = 0; index < neuron.weights.length; index++) {
+      weightGradients.push(0);
+    }
+    let biasGradient = 0;
+
     for (const example of examples) {
       const prediction = predict(neuron, example.inputs);
       const error = prediction - example.output;
 
-      neuron.bias -= learningRate * (2 * error);
+      biasGradient += 2 * error;
 
       for (let index = 0; index < neuron.weights.length; index++) {
         const input = example.inputs[index];
-        const weight = neuron.weights[index];
+        const weightGradient = weightGradients[index];
 
-        if (input === undefined || weight === undefined) {
-          throw new Error("Falta número ou peso nesta posição da lista.");
+        if (input === undefined || weightGradient === undefined) {
+          throw new Error("Falta número ou empurrão nesta posição da lista.");
         }
 
-        const weightGradient = 2 * error * input;
-        neuron.weights[index] = weight - learningRate * weightGradient;
+        weightGradients[index] = weightGradient + 2 * error * input;
       }
+    }
+
+    neuron.bias -= learningRate * (biasGradient / examples.length);
+
+    for (let index = 0; index < neuron.weights.length; index++) {
+      const weight = neuron.weights[index];
+      const weightGradient = weightGradients[index];
+
+      if (weight === undefined || weightGradient === undefined) {
+        throw new Error("Falta peso ou empurrão nesta posição da lista.");
+      }
+
+      neuron.weights[index] =
+        weight - learningRate * (weightGradient / examples.length);
     }
   }
 }
