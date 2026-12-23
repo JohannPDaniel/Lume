@@ -41,3 +41,11 @@
 {"action":"perguntar","input":{"path":"workspace/pergunta-escondida.txt"},"result":"O que devo escrever em workspace/pergunta-escondida.txt?","ok":true,"createdAt":"2026-12-23T15:30:00.913Z"}
 {"action":"escrever","input":{"path":"workspace/pergunta-escondida.txt","content":"texto depois da troca"},"result":"Arquivo escrito: workspace/pergunta-escondida.txt","ok":true,"createdAt":"2026-12-23T15:30:10.227Z"}
 {"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T16:09:56.991Z"}
+{"action":"ler","input":{"path":"workspace/prova.txt"},"result":"","ok":true,"createdAt":"2026-12-23T18:15:08.143Z"}
+{"action":"ler","input":{"path":"workspace/falha.txt"},"result":"texto que j� existe\r\n","ok":true,"createdAt":"2026-12-23T18:20:01.270Z"}
+{"action":"ler","input":{"path":"workspace/falha.txt"},"result":"","ok":true,"createdAt":"2026-12-23T18:22:33.172Z"}
+{"action":"ler","input":{"path":"workspace"},"result":"Erro: EISDIR: illegal operation on a directory, read","ok":false,"createdAt":"2026-12-23T18:23:39.676Z"}
+{"action":"ler","input":{"path":"workspace/prova.txt"},"result":"","ok":true,"createdAt":"2026-12-23T18:31:51.107Z"}
+{"action":"ler","input":{"path":"workspace"},"result":"Erro: EISDIR: illegal operation on a directory, read","ok":false,"createdAt":"2026-12-23T18:32:13.230Z"}
+{"action":"perguntar","input":{"path":"workspace"},"result":"O que devo escrever em workspace?","ok":true,"createdAt":"2026-12-23T18:34:57.108Z"}
+{"action":"editar","input":{"path":"workspace","content":"nao tenta ler a pasta de novo"},"result":"Erro: EISDIR: illegal operation on a directory, open 'C:\\Users\\Microsoft\\Desktop\\Lume\\workspace'","ok":false,"createdAt":"2026-12-23T18:35:44.064Z"}

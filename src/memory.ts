@@ -81,3 +81,19 @@ export async function loadMemory(path: string): Promise<Memory> {
 
   return { entries };
 }
+
+export function lastAttemptFailed(memory: Memory, path: string): number {
+  for (let index = memory.entries.length - 1; index >= 0; index--) {
+    const entry = memory.entries[index];
+
+    if (entry === undefined) {
+      continue;
+    }
+
+    if (entry.input.path === path) {
+      return entry.ok ? 0 : 1;
+    }
+  }
+
+  return 0;
+}

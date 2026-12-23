@@ -11,6 +11,7 @@ import {
 } from "./agent.ts";
 
 import {
+  lastAttemptFailed,
   loadMemory,
   remember,
   saveMemoryEntry,
@@ -82,7 +83,10 @@ export async function createAI(
   return { inputCount, agent, tools, memory, memoryPath, weightsPath };
 }
 
-async function observe(toolInput: ToolInput): Promise<number[]> {
+async function observe(
+  memory: Memory,
+  toolInput: ToolInput,
+): Promise<number[]> {
   const path = toolInput.path;
 
   if (path === undefined) {
@@ -110,7 +114,9 @@ async function observe(toolInput: ToolInput): Promise<number[]> {
   const hasContent =
     toolInput.content !== undefined && toolInput.content !== "" ? 1 : 0;
 
-  return [fileExists, hasContent];
+  const lastFailed = lastAttemptFailed(memory, path);
+
+  return [fileExists, hasContent, lastFailed];
 }
 
 export async function stepAI(
@@ -120,7 +126,7 @@ export async function stepAI(
   let inputs: number[];
 
   try {
-    inputs = await observe(toolInput);
+    inputs = await observe(ai.memory, toolInput);
   } catch (error) {
     const actionResult: ActionResult = {
       action: "observar",

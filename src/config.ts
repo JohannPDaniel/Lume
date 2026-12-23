@@ -1,5 +1,5 @@
 export const config = {
-  inputCount: 2,
+  inputCount: 3,
   hiddenCount: 4,
   memoryPath: "data/memory.jsonl",
   memorySeedPath: "data/memory.seed.jsonl",
