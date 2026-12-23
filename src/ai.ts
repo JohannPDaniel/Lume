@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 import type { Network, NetworkExample } from "./Brain/network.ts";
 import {
   act,
@@ -67,11 +67,41 @@ export async function createAI(
   return { inputCount, agent, tools, memory, memoryPath, weightsPath };
 }
 
+async function observe(toolInput: ToolInput): Promise<number[]> {
+  const path = toolInput.path;
+
+  if (path === undefined) {
+    throw new Error("Informe o caminho do arquivo.");
+  }
+
+  let fileExists = 1;
+
+  try {
+    await access(path);
+  } catch (error) {
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
+
+    if (code !== "ENOENT") {
+      throw error;
+    }
+
+    fileExists = 0;
+  }
+
+  const hasContent =
+    toolInput.content !== undefined && toolInput.content !== "" ? 1 : 0;
+
+  return [fileExists, hasContent];
+}
+
 export async function stepAI(
   ai: AI,
-  inputs: readonly number[],
   toolInput: ToolInput,
 ): Promise<ActionResult> {
+  const inputs = await observe(toolInput);
   const actionResult = await act(ai.agent, ai.tools, inputs, toolInput);
 
   const entry = remember(
@@ -164,9 +194,7 @@ async function loadExamples(
 
   const sameActions =
     saved.actions.length === ai.agent.actions.length &&
-    saved.actions.every(
-      (action, index) => action === ai.agent.actions[index],
-    );
+    saved.actions.every((action, index) => action === ai.agent.actions[index]);
 
   const sameExamples =
     saved.examples.length > 0 &&

@@ -11,9 +11,12 @@ if (filePath === undefined) {
   throw new Error("Informe o caminho do arquivo.");
 }
 
-const actionResult = await stepAI(ai, [1, 0], {
-  path: filePath,
-});
+const content = process.argv[3];
+
+const toolInput =
+  content === undefined ? { path: filePath } : { path: filePath, content };
+
+const actionResult = await stepAI(ai, toolInput);
 
 console.log(actionResult.action);
 console.log(actionResult.result);

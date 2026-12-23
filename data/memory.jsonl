@@ -11,3 +11,5 @@
 {"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:31:11.303Z"}
 {"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:46:21.534Z"}
 {"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:51:35.138Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:11:45.024Z"}
+{"action":"escrever","input":{"path":"teste-decisao-1.txt","content":"a Lume decidiu escrever"},"result":"Arquivo escrito: teste-decisao-1.txt","createdAt":"2026-12-23T13:13:17.600Z"}
