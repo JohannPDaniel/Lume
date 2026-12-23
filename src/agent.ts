@@ -16,6 +16,7 @@ export type Agent = {
 export type ActionResult = {
   readonly action: string;
   readonly result: string;
+  readonly ok: boolean;
 };
 
 export function createAgent(
@@ -83,7 +84,13 @@ export async function act(
   toolInput: ToolInput,
 ): Promise<ActionResult> {
   const action = decide(agent, inputs);
-  const result = await runTool(tools, action, toolInput);
 
-  return { action, result };
+  try {
+    const result = await runTool(tools, action, toolInput);
+    return { action, result, ok: true };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : String(error);
+    return { action, result: `Erro: ${message}`, ok: false };
+  }
 }

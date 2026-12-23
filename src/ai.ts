@@ -18,6 +18,7 @@ import {
 
 import {
   addTool,
+  createAskTool,
   createEditFileTool,
   createReadFileTool,
   createTools,
@@ -60,9 +61,11 @@ export async function createAI(
   weightsPath: string,
 ): Promise<AI> {
   const tools = createTools();
+
   addTool(tools, createReadFileTool());
   addTool(tools, createWriteFileTool());
   addTool(tools, createEditFileTool());
+  addTool(tools, createAskTool());
 
   const agent = createAgent(inputCount, [...tools.keys()]);
   await loadWeights(agent, inputCount, weightsPath);
@@ -113,6 +116,7 @@ export async function stepAI(
     actionResult.action,
     toolInput,
     actionResult.result,
+    actionResult.ok,
   );
   await saveMemoryEntry(entry, ai.memoryPath);
 

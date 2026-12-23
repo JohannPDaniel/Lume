@@ -15,3 +15,15 @@
 {"action":"escrever","input":{"path":"teste-decisao-1.txt","content":"a Lume decidiu escrever"},"result":"Arquivo escrito: teste-decisao-1.txt","createdAt":"2026-12-23T13:13:17.600Z"}
 {"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:17:28.361Z"}
 {"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:32:09.901Z"}
+{"action":"editar","input":{"path":"teste-decisao-1.txt","content":"texto editado pela decisão da Lume"},"result":"Arquivo editado: teste-decisao-1.txt","createdAt":"2026-12-23T13:37:46.797Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:38:29.650Z"}
+{"action":"escrever","input":{"path":"teste-decisao-2.txt","content":"a Lume ainda sabe escrever"},"result":"Arquivo escrito: teste-decisao-2.txt","createdAt":"2026-12-23T13:39:09.247Z"}
+{"action":"perguntar","input":{"path":"teste-pergunta-1.txt"},"result":"O que devo escrever em teste-pergunta-1.txt?","createdAt":"2026-12-23T13:47:39.756Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:48:22.241Z"}
+{"action":"perguntar","input":{"path":"teste-pergunta-1.txt"},"result":"O que devo escrever em teste-pergunta-1.txt?","createdAt":"2026-12-23T13:50:33.020Z"}
+{"action":"ler","input":{"path":"src"},"result":"Erro: EISDIR: illegal operation on a directory, read","ok":false,"createdAt":"2026-12-23T13:58:45.050Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T13:59:09.215Z"}
+{"action":"ler","input":{"path":"src"},"result":"Erro: EISDIR: illegal operation on a directory, read","ok":false,"createdAt":"2026-12-23T13:59:39.764Z"}
+{"action":"perguntar","input":{"path":"teste-pergunta-2.txt"},"result":"O que devo escrever em teste-pergunta-2.txt?","ok":true,"createdAt":"2026-12-23T14:03:22.794Z"}
+{"action":"escrever","input":{"path":"teste-pergunta-2.txt","content":"texto respondido para a Lume"},"result":"Arquivo escrito: teste-pergunta-2.txt","ok":true,"createdAt":"2026-12-23T14:03:46.712Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T14:04:19.428Z"}

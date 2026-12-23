@@ -5,6 +5,7 @@ export type MemoryEntry = {
   readonly action: string;
   readonly input: ToolInput;
   readonly result: string;
+  readonly ok?: boolean;
   readonly createdAt: string;
 };
 
@@ -21,16 +22,16 @@ export function remember(
   action: string,
   input: ToolInput,
   result: string,
+  ok: boolean,
 ): MemoryEntry {
   const entry: MemoryEntry = {
     action,
     input: { ...input },
     result,
+    ok,
     createdAt: new Date().toISOString(),
   };
-
   memory.entries.push(entry);
-
   return entry;
 }
 
@@ -66,11 +67,7 @@ export async function loadMemory(path: string): Promise<Memory> {
   try {
     text = await readFile(path, "utf8");
   } catch (error) {
-    if (
-      error instanceof Error &&
-      "code" in error &&
-      error.code === "ENOENT"
-    ) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       return createMemory();
     }
 

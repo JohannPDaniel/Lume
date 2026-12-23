@@ -90,3 +90,18 @@ export function createEditFileTool(): Tool {
     },
   };
 }
+
+export function createAskTool(): Tool {
+  return {
+    name: "perguntar",
+    run: async (input: ToolInput): Promise<string> => {
+      const path = input.path;
+
+      if (path === undefined) {
+        throw new Error("Informe o caminho do arquivo.");
+      }
+
+      return `O que devo escrever em ${path}?`;
+    },
+  };
+}
