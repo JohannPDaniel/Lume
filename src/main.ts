@@ -1,9 +1,6 @@
-import { createAI, saveWeights, stepAI, trainAI } from "./ai.ts";
+import { createAI, saveWeights, stepAI } from "./ai.ts";
 
 const ai = await createAI(2, "data/memory.jsonl", "data/weights.json");
-
-const training = await trainAI(ai, "data/examples.json", 0.1, 1000);
-console.log(training);
 
 const filePath = process.argv[2];
 
