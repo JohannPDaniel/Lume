@@ -73,3 +73,34 @@ export function trainNetwork(
     train(neuron, neuronExamples, learningRate, epochs);
   }
 }
+
+export function networkError(
+  network: Network,
+  examples: readonly NetworkExample[],
+): number {
+  let squaredErrorSum = 0;
+  let outputCount = 0;
+
+  for (const example of examples) {
+    const outputs = predictNetwork(network, example.inputs);
+
+    for (let index = 0; index < example.outputs.length; index++) {
+      const output = outputs[index];
+      const expected = example.outputs[index];
+
+      if (output === undefined || expected === undefined) {
+        throw new Error("Resposta não encontrada.");
+      }
+
+      const error = output - expected;
+      squaredErrorSum += error ** 2;
+      outputCount++;
+    }
+  }
+
+  if (outputCount === 0) {
+    throw new Error("Nenhuma resposta para medir.");
+  }
+
+  return squaredErrorSum / outputCount;
+}

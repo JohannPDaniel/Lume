@@ -1,0 +1,13 @@
+{"action":"escrever","input":{"path":"teste-persistencia-1.txt","content":"primeira prova da memoria"},"result":"Arquivo escrito: teste-persistencia-1.txt","createdAt":"2026-12-23T01:28:29.667Z"}
+{"action":"ler","input":{"path":"teste-persistencia-1.txt"},"result":"primeira prova da memoria","createdAt":"2026-12-23T01:28:29.670Z"}
+{"action":"escrever","input":{"path":"teste-persistencia-2.txt","content":"segunda prova da memoria"},"result":"Arquivo escrito: teste-persistencia-2.txt","createdAt":"2026-12-23T01:31:11.697Z"}
+{"action":"ler","input":{"path":"teste-persistencia-2.txt"},"result":"segunda prova da memoria","createdAt":"2026-12-23T01:31:11.700Z"}
+{"action":"escrever","input":{"path":"teste-persistencia-3.txt","content":"terceira prova da memoria"},"result":"Arquivo escrito: teste-persistencia-3.txt","createdAt":"2026-12-23T01:43:27.538Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T01:43:27.540Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T01:51:27.760Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:02:44.541Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:12:21.365Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:23:09.859Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:31:11.303Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:46:21.534Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:51:35.138Z"}

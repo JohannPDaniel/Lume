@@ -1,0 +1,89 @@
+import {
+  createNetwork,
+  networkError,
+  predictNetwork,
+  trainNetwork,
+  type Network,
+  type NetworkExample,
+} from "./Brain/network.ts";
+import { runTool, type ToolInput, type Tools } from "./tools.ts";
+
+export type Agent = {
+  network: Network;
+  actions: readonly string[];
+};
+
+export type ActionResult = {
+  readonly action: string;
+  readonly result: string;
+};
+
+export function createAgent(
+  inputCount: number,
+  actions: readonly string[],
+): Agent {
+  return {
+    network: createNetwork(inputCount, actions.length),
+    actions,
+  };
+}
+
+export function decide(agent: Agent, inputs: readonly number[]): string {
+  const outputs = predictNetwork(agent.network, inputs);
+
+  let bestIndex = 0;
+  let bestOutput = outputs[0];
+
+  if (bestOutput === undefined) {
+    throw new Error("Agent sem ações.");
+  }
+
+  for (let index = 1; index < outputs.length; index++) {
+    const output = outputs[index];
+
+    if (output === undefined) {
+      throw new Error("Resposta não encontrada.");
+    }
+
+    if (output > bestOutput) {
+      bestOutput = output;
+      bestIndex = index;
+    }
+  }
+
+  const action = agent.actions[bestIndex];
+
+  if (action === undefined) {
+    throw new Error("Ação não encontrada.");
+  }
+
+  return action;
+}
+
+export function trainAgent(
+  agent: Agent,
+  examples: readonly NetworkExample[],
+  learningRate: number,
+  epochs: number,
+): void {
+  trainNetwork(agent.network, examples, learningRate, epochs);
+}
+
+export function agentError(
+  agent: Agent,
+  examples: readonly NetworkExample[],
+): number {
+  return networkError(agent.network, examples);
+}
+
+export async function act(
+  agent: Agent,
+  tools: Tools,
+  inputs: readonly number[],
+  toolInput: ToolInput,
+): Promise<ActionResult> {
+  const action = decide(agent, inputs);
+  const result = await runTool(tools, action, toolInput);
+
+  return { action, result };
+}
