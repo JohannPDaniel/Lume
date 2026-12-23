@@ -1,6 +1,8 @@
-node_module
+node_modules
 
 data/memory.jsonl
 data/weights.json
+data/*.backup.json
+data/*.backup.jsonl
 workspace/*.txt
 teste-*.txt

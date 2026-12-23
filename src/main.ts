@@ -7,6 +7,8 @@ const ai = await createAI(
   config.hiddenCount,
   config.memoryPath,
   config.weightsPath,
+  config.weightsSeedPath,
+  config.memorySeedPath,
 );
 
 const filePath = process.argv[2];

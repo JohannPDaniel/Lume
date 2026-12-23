@@ -1,4 +1,4 @@
-import { createAI, saveWeights, trainAI } from "./ai.ts";
+import { createAI, saveSeed, saveWeights, trainAI } from "./ai.ts";
 import { config } from "./config.ts";
 
 const ai = await createAI(
@@ -6,7 +6,8 @@ const ai = await createAI(
   config.hiddenCount,
   config.memoryPath,
   config.weightsPath,
-  
+  config.weightsSeedPath,
+  config.memorySeedPath,
 );
 
 const training = await trainAI(
@@ -21,3 +22,8 @@ console.log(ai.memory.entries.length);
 
 await saveWeights(ai);
 console.log("pesos guardados");
+
+if (process.argv.includes("--seed")) {
+  await saveSeed(ai, config.weightsSeedPath, config.memorySeedPath);
+  console.log("foto pronta atualizada");
+}

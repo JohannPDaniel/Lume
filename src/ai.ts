@@ -1,4 +1,5 @@
-import { access, readFile, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, copyFile, readFile, writeFile } from "node:fs/promises";
 import type { HiddenNetwork, NetworkExample } from "./Brain/network.ts";
 import {
   act,
@@ -60,6 +61,8 @@ export async function createAI(
   hiddenCount: number,
   memoryPath: string,
   weightsPath: string,
+  weightsSeedPath: string,
+  memorySeedPath: string,
 ): Promise<AI> {
   const tools = createTools();
 
@@ -70,7 +73,9 @@ export async function createAI(
 
   const agent = createAgent(inputCount, hiddenCount, [...tools.keys()]);
 
+  await ensureSeedFile(weightsPath, weightsSeedPath);
   await loadWeights(agent, inputCount, hiddenCount, weightsPath);
+  await ensureSeedFile(memoryPath, memorySeedPath);
 
   const memory = await loadMemory(memoryPath);
 
@@ -169,6 +174,24 @@ export async function saveWeights(ai: AI): Promise<void> {
     JSON.stringify(saved, null, 2) + "\n",
     "utf8",
   );
+}
+
+async function ensureSeedFile(
+  livePath: string,
+  seedPath: string,
+): Promise<void> {
+  try {
+    await copyFile(seedPath, livePath, constants.COPYFILE_EXCL);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      (error.code === "ENOENT" || error.code === "EEXIST")
+    ) {
+      return;
+    }
+    throw error;
+  }
 }
 
 async function loadWeights(
@@ -301,4 +324,13 @@ export async function trainAI(
   const errorAfter = agentError(ai.agent, examples);
 
   return { errorBefore, errorAfter };
+}
+
+export async function saveSeed(
+  ai: AI,
+  weightsSeedPath: string,
+  memorySeedPath: string,
+): Promise<void> {
+  await copyFile(ai.weightsPath, weightsSeedPath);
+  await copyFile(ai.memoryPath, memorySeedPath);
 }

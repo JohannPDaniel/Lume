@@ -1,0 +1,43 @@
+{"action":"escrever","input":{"path":"teste-persistencia-1.txt","content":"primeira prova da memoria"},"result":"Arquivo escrito: teste-persistencia-1.txt","createdAt":"2026-12-23T01:28:29.667Z"}
+{"action":"ler","input":{"path":"teste-persistencia-1.txt"},"result":"primeira prova da memoria","createdAt":"2026-12-23T01:28:29.670Z"}
+{"action":"escrever","input":{"path":"teste-persistencia-2.txt","content":"segunda prova da memoria"},"result":"Arquivo escrito: teste-persistencia-2.txt","createdAt":"2026-12-23T01:31:11.697Z"}
+{"action":"ler","input":{"path":"teste-persistencia-2.txt"},"result":"segunda prova da memoria","createdAt":"2026-12-23T01:31:11.700Z"}
+{"action":"escrever","input":{"path":"teste-persistencia-3.txt","content":"terceira prova da memoria"},"result":"Arquivo escrito: teste-persistencia-3.txt","createdAt":"2026-12-23T01:43:27.538Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T01:43:27.540Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T01:51:27.760Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:02:44.541Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:12:21.365Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:23:09.859Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:31:11.303Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:46:21.534Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T02:51:35.138Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:11:45.024Z"}
+{"action":"escrever","input":{"path":"teste-decisao-1.txt","content":"a Lume decidiu escrever"},"result":"Arquivo escrito: teste-decisao-1.txt","createdAt":"2026-12-23T13:13:17.600Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:17:28.361Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:32:09.901Z"}
+{"action":"editar","input":{"path":"teste-decisao-1.txt","content":"texto editado pela decisão da Lume"},"result":"Arquivo editado: teste-decisao-1.txt","createdAt":"2026-12-23T13:37:46.797Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:38:29.650Z"}
+{"action":"escrever","input":{"path":"teste-decisao-2.txt","content":"a Lume ainda sabe escrever"},"result":"Arquivo escrito: teste-decisao-2.txt","createdAt":"2026-12-23T13:39:09.247Z"}
+{"action":"perguntar","input":{"path":"teste-pergunta-1.txt"},"result":"O que devo escrever em teste-pergunta-1.txt?","createdAt":"2026-12-23T13:47:39.756Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","createdAt":"2026-12-23T13:48:22.241Z"}
+{"action":"perguntar","input":{"path":"teste-pergunta-1.txt"},"result":"O que devo escrever em teste-pergunta-1.txt?","createdAt":"2026-12-23T13:50:33.020Z"}
+{"action":"ler","input":{"path":"src"},"result":"Erro: EISDIR: illegal operation on a directory, read","ok":false,"createdAt":"2026-12-23T13:58:45.050Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T13:59:09.215Z"}
+{"action":"ler","input":{"path":"src"},"result":"Erro: EISDIR: illegal operation on a directory, read","ok":false,"createdAt":"2026-12-23T13:59:39.764Z"}
+{"action":"perguntar","input":{"path":"teste-pergunta-2.txt"},"result":"O que devo escrever em teste-pergunta-2.txt?","ok":true,"createdAt":"2026-12-23T14:03:22.794Z"}
+{"action":"escrever","input":{"path":"teste-pergunta-2.txt","content":"texto respondido para a Lume"},"result":"Arquivo escrito: teste-pergunta-2.txt","ok":true,"createdAt":"2026-12-23T14:03:46.712Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T14:04:19.428Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T14:09:43.673Z"}
+{"action":"ler","input":{"path":"teste-persistencia-3.txt"},"result":"terceira prova da memoria","ok":true,"createdAt":"2026-12-23T14:14:41.121Z"}
+{"action":"escrever","input":{"path":"workspace/teste-pasta-1.txt","content":"primeira prova da pasta permitida"},"result":"Erro: ENOENT: no such file or directory, open 'C:\\Users\\Microsoft\\Desktop\\Lume\\workspace\\teste-pasta-1.txt'","ok":false,"createdAt":"2026-12-23T14:25:12.548Z"}
+{"action":"ler","input":{"path":"src/main.ts"},"result":"Erro: Caminho fora da pasta permitida: src/main.ts","ok":false,"createdAt":"2026-12-23T14:25:49.378Z"}
+{"action":"escrever","input":{"path":"../fora.txt","content":"não deve criar"},"result":"Erro: Caminho fora da pasta permitida: ../fora.txt","ok":false,"createdAt":"2026-12-23T14:26:12.474Z"}
+{"action":"perguntar","input":{"path":"../pergunta-fora.txt"},"result":"Erro: Caminho fora da pasta permitida: ../pergunta-fora.txt","ok":false,"createdAt":"2026-12-23T14:26:42.465Z"}
+{"action":"escrever","input":{"path":"workspace/teste-pasta-1.txt","content":"primeira prova da pasta permitida"},"result":"Erro: ENOENT: no such file or directory, open 'C:\\Users\\Microsoft\\Desktop\\Lume\\workspace\\teste-pasta-1.txt'","ok":false,"createdAt":"2026-12-23T14:27:28.794Z"}
+{"action":"escrever","input":{"path":"workspace/teste-pasta-1.txt","content":"primeira prova da pasta permitida"},"result":"Arquivo escrito: workspace/teste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T14:29:07.975Z"}
+{"action":"observar","input":{"path":"src/main.ts"},"result":"Erro: Caminho fora da pasta permitida: src/main.ts","ok":false,"createdAt":"2026-12-23T14:33:48.489Z"}
+{"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T14:34:07.115Z"}
+{"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T15:29:50.778Z"}
+{"action":"perguntar","input":{"path":"workspace/pergunta-escondida.txt"},"result":"O que devo escrever em workspace/pergunta-escondida.txt?","ok":true,"createdAt":"2026-12-23T15:30:00.913Z"}
+{"action":"escrever","input":{"path":"workspace/pergunta-escondida.txt","content":"texto depois da troca"},"result":"Arquivo escrito: workspace/pergunta-escondida.txt","ok":true,"createdAt":"2026-12-23T15:30:10.227Z"}
+{"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T16:09:56.991Z"}
