@@ -1,1 +1,6 @@
 node_module
+
+data/memory.jsonl
+data/weights.json
+workspace/*.txt
+teste-*.txt
