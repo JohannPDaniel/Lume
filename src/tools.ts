@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 
 export type ToolInput = Readonly<Record<string, string>>;
 
@@ -64,6 +64,29 @@ export function createWriteFileTool(): Tool {
       await writeFile(path, content, { encoding: "utf8", flag: "wx" });
       
       return `Arquivo escrito: ${path}`;
+    },
+  };
+}
+
+export function createEditFileTool(): Tool {
+  return {
+    name: "editar",
+    run: async (input: ToolInput): Promise<string> => {
+      const path = input.path;
+      const content = input.content;
+
+      if (path === undefined) {
+        throw new Error("Informe o caminho do arquivo.");
+      }
+
+      if (content === undefined) {
+        throw new Error("Informe o conteúdo do arquivo.");
+      }
+
+      await access(path);
+      await writeFile(path, content, "utf8");
+
+      return `Arquivo editado: ${path}`;
     },
   };
 }
