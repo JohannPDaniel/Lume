@@ -3,8 +3,10 @@ import { config } from "./config.ts";
 
 const ai = await createAI(
   config.inputCount,
+  config.hiddenCount,
   config.memoryPath,
   config.weightsPath,
+  
 );
 
 const training = await trainAI(

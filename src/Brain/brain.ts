@@ -108,3 +108,11 @@ export function train(
     }
   }
 }
+
+export function sigmoid(value: number): number {
+  return 1 / (1 + Math.exp(-value));
+}
+
+export function sigmoidDerivative(output: number): number {
+  return output * (1 - output);
+}

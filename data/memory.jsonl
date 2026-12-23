@@ -37,3 +37,6 @@
 {"action":"escrever","input":{"path":"workspace/teste-pasta-1.txt","content":"primeira prova da pasta permitida"},"result":"Arquivo escrito: workspace/teste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T14:29:07.975Z"}
 {"action":"observar","input":{"path":"src/main.ts"},"result":"Erro: Caminho fora da pasta permitida: src/main.ts","ok":false,"createdAt":"2026-12-23T14:33:48.489Z"}
 {"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T14:34:07.115Z"}
+{"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T15:29:50.778Z"}
+{"action":"perguntar","input":{"path":"workspace/pergunta-escondida.txt"},"result":"O que devo escrever em workspace/pergunta-escondida.txt?","ok":true,"createdAt":"2026-12-23T15:30:00.913Z"}
+{"action":"escrever","input":{"path":"workspace/pergunta-escondida.txt","content":"texto depois da troca"},"result":"Arquivo escrito: workspace/pergunta-escondida.txt","ok":true,"createdAt":"2026-12-23T15:30:10.227Z"}

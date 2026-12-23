@@ -1,5 +1,5 @@
 import { access, readFile, writeFile } from "node:fs/promises";
-import type { Network, NetworkExample } from "./Brain/network.ts";
+import type { HiddenNetwork, NetworkExample } from "./Brain/network.ts";
 import {
   act,
   agentError,
@@ -28,8 +28,6 @@ import {
   type Tools,
 } from "./tools.ts";
 
-import { createNeuron } from "./Brain/brain.ts";
-
 export type AI = {
   inputCount: number;
   agent: Agent;
@@ -41,8 +39,9 @@ export type AI = {
 
 export type SavedWeights = {
   inputCount: number;
+  hiddenCount: number;
   actions: readonly string[];
-  network: Network;
+  network: HiddenNetwork;
 };
 
 export type SavedExamples = {
@@ -58,6 +57,7 @@ export type TrainingResult = {
 
 export async function createAI(
   inputCount: number,
+  hiddenCount: number,
   memoryPath: string,
   weightsPath: string,
 ): Promise<AI> {
@@ -68,8 +68,10 @@ export async function createAI(
   addTool(tools, createEditFileTool());
   addTool(tools, createAskTool());
 
-  const agent = createAgent(inputCount, [...tools.keys()]);
-  await loadWeights(agent, inputCount, weightsPath);
+  const agent = createAgent(inputCount, hiddenCount, [...tools.keys()]);
+
+  await loadWeights(agent, inputCount, hiddenCount, weightsPath);
+
   const memory = await loadMemory(memoryPath);
 
   return { inputCount, agent, tools, memory, memoryPath, weightsPath };
@@ -133,7 +135,7 @@ export async function stepAI(
 
     return actionResult;
   }
-  
+
   const actionResult = await act(ai.agent, ai.tools, inputs, toolInput);
 
   const entry = remember(
@@ -149,8 +151,15 @@ export async function stepAI(
 }
 
 export async function saveWeights(ai: AI): Promise<void> {
-  const saved: SavedWeights = {
-    inputCount: ai.inputCount,
+  const firstHidden = ai.agent.network.hiddenNeurons[0];
+
+  if (firstHidden === undefined) {
+    throw new Error("A rede não tem neurônios escondidos.");
+  }
+
+  const saved = {
+    inputCount: firstHidden.weights.length,
+    hiddenCount: ai.agent.network.hiddenNeurons.length,
     actions: ai.agent.actions,
     network: ai.agent.network,
   };
@@ -165,6 +174,7 @@ export async function saveWeights(ai: AI): Promise<void> {
 async function loadWeights(
   agent: Agent,
   inputCount: number,
+  hiddenCount: number,
   weightsPath: string,
 ): Promise<void> {
   let text: string;
@@ -172,15 +182,9 @@ async function loadWeights(
   try {
     text = await readFile(weightsPath, "utf8");
   } catch (error) {
-    const code =
-      typeof error === "object" && error !== null && "code" in error
-        ? error.code
-        : undefined;
-
-    if (code === "ENOENT") {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       return;
     }
-
     throw error;
   }
 
@@ -188,29 +192,69 @@ async function loadWeights(
     return;
   }
 
-  const saved = JSON.parse(text) as SavedWeights;
+  const saved = JSON.parse(text) as {
+    inputCount?: number;
+    hiddenCount?: number;
+    actions?: string[];
+    network?: Partial<HiddenNetwork> & { neurons?: unknown };
+  };
 
-  const savedActionsAreStart =
-    saved.actions.length <= agent.actions.length &&
-    saved.actions.every((action, index) => action === agent.actions[index]);
+  if (
+    !saved.network ||
+    !Array.isArray(saved.network.hiddenNeurons) ||
+    !Array.isArray(saved.network.outputNeurons)
+  ) {
+    return;
+  }
 
-  const sameNetwork =
-    saved.network.neurons.length === saved.actions.length &&
-    saved.network.neurons.every(
+  if (
+    saved.inputCount === undefined ||
+    saved.hiddenCount === undefined ||
+    saved.actions === undefined ||
+    saved.inputCount > inputCount ||
+    saved.hiddenCount > hiddenCount ||
+    saved.actions.length > agent.actions.length ||
+    !saved.actions.every((action, index) => action === agent.actions[index]) ||
+    saved.network.hiddenNeurons.length !== saved.hiddenCount ||
+    saved.network.outputNeurons.length !== saved.actions.length ||
+    !saved.network.hiddenNeurons.every(
       (neuron) => neuron.weights.length === saved.inputCount,
-    );
-
-  if (saved.inputCount > inputCount || !savedActionsAreStart || !sameNetwork) {
+    ) ||
+    !saved.network.outputNeurons.every(
+      (neuron) => neuron.weights.length === saved.hiddenCount,
+    )
+  ) {
     throw new Error("Os pesos salvos não combinam com a IA atual.");
   }
 
-  for (const neuron of saved.network.neurons) {
-    while (saved.network.neurons.length < agent.actions.length) {
-      saved.network.neurons.push(createNeuron(inputCount));
+  const hiddenNeurons = saved.network.hiddenNeurons;
+  const outputNeurons = saved.network.outputNeurons;
+
+  for (const neuron of hiddenNeurons) {
+    while (neuron.weights.length < inputCount) {
+      neuron.weights.push(0);
     }
   }
 
-  agent.network = saved.network;
+  while (hiddenNeurons.length < hiddenCount) {
+    hiddenNeurons.push({
+      weights: Array.from({ length: inputCount }, () => Math.random() * 2 - 1),
+      bias: Math.random() * 2 - 1,
+    });
+
+    for (const neuron of outputNeurons) {
+      neuron.weights.push(Math.random() * 2 - 1);
+    }
+  }
+
+  while (outputNeurons.length < agent.actions.length) {
+    outputNeurons.push({
+      weights: Array.from({ length: hiddenCount }, () => 0),
+      bias: 0,
+    });
+  }
+
+  agent.network = { hiddenNeurons, outputNeurons };
 }
 
 async function loadExamples(

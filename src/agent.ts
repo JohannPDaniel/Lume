@@ -1,15 +1,16 @@
 import {
-  createNetwork,
-  networkError,
-  predictNetwork,
-  trainNetwork,
-  type Network,
+  createHiddenNetwork,
+  hiddenNetworkError,
+  predictHiddenNetwork,
+  trainHiddenNetwork,
+  type HiddenNetwork,
   type NetworkExample,
 } from "./Brain/network.ts";
+
 import { runTool, type ToolInput, type Tools } from "./tools.ts";
 
 export type Agent = {
-  network: Network;
+  network: HiddenNetwork;
   actions: readonly string[];
 };
 
@@ -21,16 +22,17 @@ export type ActionResult = {
 
 export function createAgent(
   inputCount: number,
+  hiddenCount: number,
   actions: readonly string[],
 ): Agent {
   return {
-    network: createNetwork(inputCount, actions.length),
+    network: createHiddenNetwork(inputCount, hiddenCount, actions.length),
     actions,
   };
 }
 
 export function decide(agent: Agent, inputs: readonly number[]): string {
-  const outputs = predictNetwork(agent.network, inputs);
+  const outputs = predictHiddenNetwork(agent.network, inputs);
 
   let bestIndex = 0;
   let bestOutput = outputs[0];
@@ -67,14 +69,14 @@ export function trainAgent(
   learningRate: number,
   epochs: number,
 ): void {
-  trainNetwork(agent.network, examples, learningRate, epochs);
+  trainHiddenNetwork(agent.network, examples, learningRate, epochs);
 }
 
 export function agentError(
   agent: Agent,
   examples: readonly NetworkExample[],
 ): number {
-  return networkError(agent.network, examples);
+  return hiddenNetworkError(agent.network, examples);
 }
 
 export async function act(
@@ -89,8 +91,7 @@ export async function act(
     const result = await runTool(tools, action, toolInput);
     return { action, result, ok: true };
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : String(error);
+    const message = error instanceof Error ? error.message : String(error);
     return { action, result: `Erro: ${message}`, ok: false };
   }
 }
