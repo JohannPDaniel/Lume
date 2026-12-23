@@ -1,4 +1,4 @@
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { config } from "./config.ts";
 
@@ -128,4 +128,28 @@ export function resolveAllowedPath(path: string): string {
   }
 
   return targetPath;
+}
+
+export function createListDirectoryTool(): Tool {
+  return {
+    name: "listar",
+    run: async (input: ToolInput): Promise<string> => {
+      if (input.path === undefined) {
+        throw new Error("Informe o caminho da pasta.");
+      }
+
+      const path = resolveAllowedPath(input.path);
+
+      const entries = await readdir(path, { withFileTypes: true });
+
+      if (entries.length === 0) {
+        return "Pasta vazia.";
+      }
+
+      return entries
+        .map((entry) => (entry.isDirectory() ? `${entry.name}/` : entry.name))
+        .sort()
+        .join("\n");
+    },
+  };
 }

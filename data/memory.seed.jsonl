@@ -49,3 +49,13 @@
 {"action":"ler","input":{"path":"workspace"},"result":"Erro: EISDIR: illegal operation on a directory, read","ok":false,"createdAt":"2026-12-23T18:32:13.230Z"}
 {"action":"perguntar","input":{"path":"workspace"},"result":"O que devo escrever em workspace?","ok":true,"createdAt":"2026-12-23T18:34:57.108Z"}
 {"action":"editar","input":{"path":"workspace","content":"nao tenta ler a pasta de novo"},"result":"Erro: EISDIR: illegal operation on a directory, open 'C:\\Users\\Microsoft\\Desktop\\Lume\\workspace'","ok":false,"createdAt":"2026-12-23T18:35:44.064Z"}
+{"action":"ler","input":{"path":"workspace/prova.txt"},"result":"","ok":true,"createdAt":"2026-12-23T18:50:30.148Z"}
+{"action":"ler","input":{"path":"workspace/teste-pasta-1.txt"},"result":"primeira prova da pasta permitida","ok":true,"createdAt":"2026-12-23T18:50:43.417Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:54:08.461Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:55:11.527Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:55:13.015Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:55:55.299Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:57:25.971Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:57:27.028Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:57:55.769Z"}
+{"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T19:26:43.020Z"}

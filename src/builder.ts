@@ -8,6 +8,7 @@ const ai = await createAI(
   config.weightsPath,
   config.weightsSeedPath,
   config.memorySeedPath,
+  process.argv.includes("--fresh"),
 );
 
 const training = await trainAI(

@@ -197,15 +197,6 @@ export function trainHiddenNetwork(
   }
 
   for (let epoch = 0; epoch < epochs; epoch++) {
-    const hiddenWeightGradients = network.hiddenNeurons.map((neuron) =>
-      neuron.weights.map(() => 0),
-    );
-    const hiddenBiasGradients = network.hiddenNeurons.map(() => 0);
-    const outputWeightGradients = network.outputNeurons.map((neuron) =>
-      neuron.weights.map(() => 0),
-    );
-    const outputBiasGradients = network.outputNeurons.map(() => 0);
-
     for (const example of examples) {
       const hiddenOutputs = network.hiddenNeurons.map((neuron) =>
         sigmoid(predict(neuron, example.inputs)),
@@ -251,34 +242,29 @@ export function trainHiddenNetwork(
         outputIndex < network.outputNeurons.length;
         outputIndex++
       ) {
+        const neuron = network.outputNeurons[outputIndex];
         const outputDelta = outputDeltas[outputIndex];
-        const biasGradient = outputBiasGradients[outputIndex];
-        const weightGradientRow = outputWeightGradients[outputIndex];
 
-        if (
-          outputDelta === undefined ||
-          biasGradient === undefined ||
-          weightGradientRow === undefined
-        ) {
-          throw new Error("Falta empurrão nesta posição da saída.");
+        if (neuron === undefined || outputDelta === undefined) {
+          throw new Error("Falta neurônio de saída nesta posição.");
         }
 
-        outputBiasGradients[outputIndex] = biasGradient + outputDelta;
+        neuron.bias -= learningRate * outputDelta;
 
         for (
           let hiddenIndex = 0;
-          hiddenIndex < hiddenOutputs.length;
+          hiddenIndex < neuron.weights.length;
           hiddenIndex++
         ) {
+          const weight = neuron.weights[hiddenIndex];
           const hiddenOutput = hiddenOutputs[hiddenIndex];
-          const weightGradient = weightGradientRow[hiddenIndex];
 
-          if (hiddenOutput === undefined || weightGradient === undefined) {
-            throw new Error("Falta número do escondido nesta posição.");
+          if (weight === undefined || hiddenOutput === undefined) {
+            throw new Error("Falta peso de saída nesta posição.");
           }
 
-          weightGradientRow[hiddenIndex] =
-            weightGradient + outputDelta * hiddenOutput;
+          neuron.weights[hiddenIndex] =
+            weight - learningRate * outputDelta * hiddenOutput;
         }
       }
 
@@ -287,107 +273,30 @@ export function trainHiddenNetwork(
         hiddenIndex < network.hiddenNeurons.length;
         hiddenIndex++
       ) {
+        const neuron = network.hiddenNeurons[hiddenIndex];
         const hiddenDelta = hiddenDeltas[hiddenIndex];
-        const biasGradient = hiddenBiasGradients[hiddenIndex];
-        const weightGradientRow = hiddenWeightGradients[hiddenIndex];
 
-        if (
-          hiddenDelta === undefined ||
-          biasGradient === undefined ||
-          weightGradientRow === undefined
-        ) {
-          throw new Error("Falta empurrão nesta posição do escondido.");
+        if (neuron === undefined || hiddenDelta === undefined) {
+          throw new Error("Falta neurônio escondido nesta posição.");
         }
 
-        hiddenBiasGradients[hiddenIndex] = biasGradient + hiddenDelta;
+        neuron.bias -= learningRate * hiddenDelta;
 
         for (
           let inputIndex = 0;
-          inputIndex < example.inputs.length;
+          inputIndex < neuron.weights.length;
           inputIndex++
         ) {
+          const weight = neuron.weights[inputIndex];
           const input = example.inputs[inputIndex];
-          const weightGradient = weightGradientRow[inputIndex];
 
-          if (input === undefined || weightGradient === undefined) {
-            throw new Error("Falta entrada da lição nesta posição.");
+          if (weight === undefined || input === undefined) {
+            throw new Error("Falta peso do escondido nesta posição.");
           }
 
-          weightGradientRow[inputIndex] =
-            weightGradient + hiddenDelta * input;
+          neuron.weights[inputIndex] =
+            weight - learningRate * hiddenDelta * input;
         }
-      }
-    }
-
-    for (
-      let outputIndex = 0;
-      outputIndex < network.outputNeurons.length;
-      outputIndex++
-    ) {
-      const neuron = network.outputNeurons[outputIndex];
-      const biasGradient = outputBiasGradients[outputIndex];
-      const weightGradientRow = outputWeightGradients[outputIndex];
-
-      if (
-        neuron === undefined ||
-        biasGradient === undefined ||
-        weightGradientRow === undefined
-      ) {
-        throw new Error("Falta neurônio de saída nesta posição.");
-      }
-
-      neuron.bias -= learningRate * (biasGradient / examples.length);
-
-      for (
-        let hiddenIndex = 0;
-        hiddenIndex < neuron.weights.length;
-        hiddenIndex++
-      ) {
-        const weight = neuron.weights[hiddenIndex];
-        const weightGradient = weightGradientRow[hiddenIndex];
-
-        if (weight === undefined || weightGradient === undefined) {
-          throw new Error("Falta peso de saída nesta posição.");
-        }
-
-        neuron.weights[hiddenIndex] =
-          weight - learningRate * (weightGradient / examples.length);
-      }
-    }
-
-    for (
-      let hiddenIndex = 0;
-      hiddenIndex < network.hiddenNeurons.length;
-      hiddenIndex++
-    ) {
-      const neuron = network.hiddenNeurons[hiddenIndex];
-      const biasGradient = hiddenBiasGradients[hiddenIndex];
-      const weightGradientRow = hiddenWeightGradients[hiddenIndex];
-
-      if (
-        neuron === undefined ||
-        biasGradient === undefined ||
-        weightGradientRow === undefined
-      ) {
-        throw new Error("Falta neurônio escondido nesta posição.");
-      }
-
-      neuron.bias -= learningRate * (biasGradient / examples.length);
-
-      for (
-        let inputIndex = 0;
-        inputIndex < neuron.weights.length;
-        inputIndex++
-      ) {
-        const weight = neuron.weights[inputIndex];
-        const weightGradient = weightGradientRow[inputIndex];
-
-        if (weight === undefined || weightGradient === undefined) {
-          throw new Error("Falta peso do escondido nesta posição.");
-        }
-
-        neuron.weights[inputIndex] =
-          weight - learningRate * (weightGradient / examples.length);
       }
     }
   }

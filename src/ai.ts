@@ -1,5 +1,5 @@
 import { constants } from "node:fs";
-import { access, copyFile, readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
 import type { HiddenNetwork, NetworkExample } from "./Brain/network.ts";
 import {
   act,
@@ -22,6 +22,7 @@ import {
   addTool,
   createAskTool,
   createEditFileTool,
+  createListDirectoryTool,
   createReadFileTool,
   createTools,
   createWriteFileTool,
@@ -64,6 +65,7 @@ export async function createAI(
   weightsPath: string,
   weightsSeedPath: string,
   memorySeedPath: string,
+  fresh: boolean = false,
 ): Promise<AI> {
   const tools = createTools();
 
@@ -71,11 +73,15 @@ export async function createAI(
   addTool(tools, createWriteFileTool());
   addTool(tools, createEditFileTool());
   addTool(tools, createAskTool());
+  addTool(tools, createListDirectoryTool());
 
   const agent = createAgent(inputCount, hiddenCount, [...tools.keys()]);
 
-  await ensureSeedFile(weightsPath, weightsSeedPath);
-  await loadWeights(agent, inputCount, hiddenCount, weightsPath);
+  if (!fresh) {
+    await ensureSeedFile(weightsPath, weightsSeedPath);
+    await loadWeights(agent, inputCount, hiddenCount, weightsPath);
+  }
+  
   await ensureSeedFile(memoryPath, memorySeedPath);
 
   const memory = await loadMemory(memoryPath);
@@ -95,9 +101,11 @@ async function observe(
 
   const allowedPath = resolveAllowedPath(path);
   let fileExists = 1;
+  let isDirectory = 0;
 
   try {
-    await access(allowedPath);
+    const stats = await stat(allowedPath);
+    isDirectory = stats.isDirectory() ? 1 : 0;
   } catch (error) {
     const code =
       typeof error === "object" && error !== null && "code" in error
@@ -116,7 +124,7 @@ async function observe(
 
   const lastFailed = lastAttemptFailed(memory, path);
 
-  return [fileExists, hasContent, lastFailed];
+  return [fileExists, hasContent, lastFailed, isDirectory];
 }
 
 export async function stepAI(
