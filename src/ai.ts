@@ -18,12 +18,15 @@ import {
 
 import {
   addTool,
+  createEditFileTool,
   createReadFileTool,
   createTools,
   createWriteFileTool,
   type ToolInput,
   type Tools,
 } from "./tools.ts";
+
+import { createNeuron } from "./Brain/brain.ts";
 
 export type AI = {
   inputCount: number;
@@ -59,6 +62,7 @@ export async function createAI(
   const tools = createTools();
   addTool(tools, createReadFileTool());
   addTool(tools, createWriteFileTool());
+  addTool(tools, createEditFileTool());
 
   const agent = createAgent(inputCount, [...tools.keys()]);
   await loadWeights(agent, inputCount, weightsPath);
@@ -157,23 +161,23 @@ async function loadWeights(
 
   const saved = JSON.parse(text) as SavedWeights;
 
-  const sameActions =
-    saved.actions.length === agent.actions.length &&
+  const savedActionsAreStart =
+    saved.actions.length <= agent.actions.length &&
     saved.actions.every((action, index) => action === agent.actions[index]);
 
   const sameNetwork =
-    saved.network.neurons.length === agent.actions.length &&
+    saved.network.neurons.length === saved.actions.length &&
     saved.network.neurons.every(
       (neuron) => neuron.weights.length === saved.inputCount,
     );
 
-  if (saved.inputCount > inputCount || !sameActions || !sameNetwork) {
+  if (saved.inputCount > inputCount || !savedActionsAreStart || !sameNetwork) {
     throw new Error("Os pesos salvos não combinam com a IA atual.");
   }
 
   for (const neuron of saved.network.neurons) {
-    while (neuron.weights.length < inputCount) {
-      neuron.weights.push(0);
+    while (saved.network.neurons.length < agent.actions.length) {
+      saved.network.neurons.push(createNeuron(inputCount));
     }
   }
 

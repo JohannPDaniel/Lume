@@ -2,7 +2,8 @@
   "inputCount": 2,
   "actions": [
     "ler",
-    "escrever"
+    "escrever",
+    "editar"
   ],
   "network": {
     "neurons": [
@@ -19,6 +20,13 @@
           0.6666666666666663
         ],
         "bias": 0.3333333333333336
+      },
+      {
+        "weights": [
+          0,
+          0
+        ],
+        "bias": 0
       }
     ]
   }
