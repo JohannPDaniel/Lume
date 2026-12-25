@@ -10,6 +10,7 @@ export const config = {
   vocabularyPath: "data/vocabulary.json",
   vocabularySeedPath: "data/vocabulary.seed.json",
   embeddingDimension: 16,
+  languageContextSize: 8,
   learningRate: 0.5,
   epochs: 20000,
 };
