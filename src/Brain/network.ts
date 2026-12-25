@@ -301,3 +301,84 @@ export function trainHiddenNetwork(
     }
   }
 }
+
+export function growHiddenNetwork(
+  network: HiddenNetwork,
+  newHiddenCount: number,
+): void {
+  const oldHiddenCount = network.hiddenNeurons.length;
+
+  if (!Number.isInteger(newHiddenCount) || newHiddenCount <= oldHiddenCount) {
+    throw new Error("O novo tamanho precisa ser maior que o atual.");
+  }
+
+  const firstHiddenNeuron = network.hiddenNeurons[0];
+
+  if (firstHiddenNeuron === undefined) {
+    throw new Error("A rede não tem neurônio escondido para crescer.");
+  }
+
+  const inputCount = firstHiddenNeuron.weights.length;
+
+  for (const outputNeuron of network.outputNeurons) {
+    if (outputNeuron.weights.length !== oldHiddenCount) {
+      throw new Error("A saída não combina com a camada escondida atual.");
+    }
+  }
+
+  for (let index = oldHiddenCount; index < newHiddenCount; index++) {
+    network.hiddenNeurons.push(createRandomNeuron(inputCount));
+  }
+
+  for (const outputNeuron of network.outputNeurons) {
+    for (let index = oldHiddenCount; index < newHiddenCount; index++) {
+      outputNeuron.weights.push(0);
+    }
+  }
+}
+
+export function cloneHiddenNetwork(network: HiddenNetwork): HiddenNetwork {
+  return {
+    hiddenNeurons: network.hiddenNeurons.map((neuron) => ({
+      weights: [...neuron.weights],
+      bias: neuron.bias,
+    })),
+    outputNeurons: network.outputNeurons.map((neuron) => ({
+      weights: [...neuron.weights],
+      bias: neuron.bias,
+    })),
+  };
+}
+
+export function ensureHiddenCount(
+  network: HiddenNetwork,
+  desiredHiddenCount: number,
+): boolean {
+  if (!Number.isInteger(desiredHiddenCount) || desiredHiddenCount <= 0) {
+    throw new Error("O tamanho desejado precisa ser um número inteiro positivo.");
+  }
+
+  const currentHiddenCount = network.hiddenNeurons.length;
+
+  if (desiredHiddenCount < currentHiddenCount) {
+    throw new Error("A Lume não encolhe a camada escondida automaticamente.");
+  }
+
+  if (desiredHiddenCount === currentHiddenCount) {
+    return false;
+  }
+
+  growHiddenNetwork(network, desiredHiddenCount);
+
+  return true;
+}
+
+export function restoreHiddenNetwork(
+  network: HiddenNetwork,
+  foto: HiddenNetwork,
+): void {
+  const copiaDaFoto = cloneHiddenNetwork(foto);
+
+  network.hiddenNeurons = copiaDaFoto.hiddenNeurons;
+  network.outputNeurons = copiaDaFoto.outputNeurons;
+}

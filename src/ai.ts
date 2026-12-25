@@ -1,6 +1,11 @@
 import { constants } from "node:fs";
 import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
-import type { HiddenNetwork, NetworkExample } from "./Brain/network.ts";
+import {
+  ensureHiddenCount,
+  type HiddenNetwork,
+  type NetworkExample,
+} from "./Brain/network.ts";
+
 import {
   act,
   agentError,
@@ -81,7 +86,7 @@ export async function createAI(
     await ensureSeedFile(weightsPath, weightsSeedPath);
     await loadWeights(agent, inputCount, hiddenCount, weightsPath);
   }
-  
+
   await ensureSeedFile(memoryPath, memorySeedPath);
 
   const memory = await loadMemory(memoryPath);
@@ -273,16 +278,9 @@ async function loadWeights(
     }
   }
 
-  while (hiddenNeurons.length < hiddenCount) {
-    hiddenNeurons.push({
-      weights: Array.from({ length: inputCount }, () => Math.random() * 2 - 1),
-      bias: Math.random() * 2 - 1,
-    });
+  agent.network = { hiddenNeurons, outputNeurons };
 
-    for (const neuron of outputNeurons) {
-      neuron.weights.push(Math.random() * 2 - 1);
-    }
-  }
+  ensureHiddenCount(agent.network, hiddenCount);
 
   while (outputNeurons.length < agent.actions.length) {
     outputNeurons.push({
@@ -290,8 +288,6 @@ async function loadWeights(
       bias: 0,
     });
   }
-
-  agent.network = { hiddenNeurons, outputNeurons };
 }
 
 async function loadExamples(

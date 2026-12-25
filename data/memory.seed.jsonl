@@ -59,3 +59,5 @@
 {"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:57:27.028Z"}
 {"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T18:57:55.769Z"}
 {"action":"listar","input":{"path":"workspace"},"result":".gitkeep\nfalha.txt\nprova.txt\nteste-pasta-1.txt","ok":true,"createdAt":"2026-12-23T19:26:43.020Z"}
+{"action":"observar","input":{"path":"package.json"},"result":"Erro: Caminho fora da pasta permitida: package.json","ok":false,"createdAt":"2026-12-25T09:37:26.635Z"}
+{"action":"ler","input":{"path":"workspace/teste-crescimento.txt"},"result":"﻿prova do crescimento\r\n","ok":true,"createdAt":"2026-12-25T09:40:37.642Z"}
