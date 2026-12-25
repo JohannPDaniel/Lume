@@ -19,7 +19,7 @@ import {
 
 import {
   decodeTokens,
-  encodeText,
+  encodeKnownText,
   loadVocabulary,
   saveVocabulary,
   type Vocabulary,
@@ -94,9 +94,7 @@ export function generateLanguageBrainText(
   maxNewTokens: number,
 ): string {
   const promptIds =
-    prompt.trim() === "" ? [] : encodeText(brain.vocabulary, prompt);
-
-  ensureLanguageModelVocabulary(brain.model, brain.vocabulary);
+    prompt.trim() === "" ? [] : encodeKnownText(brain.vocabulary, prompt);
 
   const generatedIds = generateTokenIds(
     brain.model,
@@ -134,8 +132,19 @@ async function existingLanguagePath(
     await access(livePath);
     return livePath;
   } catch {
-    return seedPath;
+    try {
+      await access(seedPath);
+      return seedPath;
+    } catch {
+      return livePath;
+    }
   }
+}
+
+export async function saveConfiguredLanguageBrainSeed(
+  brain: LanguageBrain,
+): Promise<void> {
+  await saveLanguageBrain(brain, languageBrainSeedPaths());
 }
 
 export async function loadConfiguredLanguageBrain(): Promise<LanguageBrain> {
@@ -180,6 +189,32 @@ function effectiveLanguageMinimumConfidence(
   return Math.min(minimumConfidence, Math.max(0.05, randomConfidence * 3));
 }
 
+function containsTokenSequence(sequence: number[], part: number[]): boolean {
+  if (part.length === 0) {
+    return true;
+  }
+
+  for (let start = 0; start <= sequence.length - part.length; start++) {
+    if (part.every((tokenId, index) => sequence[start + index] === tokenId)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function promptExistsInMemory(
+  brain: LanguageBrain,
+  promptIds: number[],
+): boolean {
+  return brain.memory.sentences.some((sentence) =>
+    containsTokenSequence(
+      encodeKnownText(brain.vocabulary, sentence),
+      promptIds,
+    ),
+  );
+}
+
 export function generateLanguageBrainTextWithConfidence(
   brain: LanguageBrain,
   prompt: string,
@@ -196,10 +231,14 @@ export function generateLanguageBrainTextWithConfidence(
   );
 
   const promptIds =
-    prompt.trim() === "" ? [] : encodeText(brain.vocabulary, prompt);
-  
-  ensureLanguageModelVocabulary(brain.model, brain.vocabulary);
+    prompt.trim() === "" ? [] : encodeKnownText(brain.vocabulary, prompt);
 
+  if (promptIds.includes(0) || !promptExistsInMemory(brain, promptIds)) {
+    return { text: "Não sei ainda.", confidence: 0, known: false };
+  }
+
+  ensureLanguageModelVocabulary(brain.model, brain.vocabulary);
+  
   const sequence = [1, ...promptIds];
   const generatedIds: number[] = [];
   let weakestConfidence = 1;

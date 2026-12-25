@@ -34,6 +34,14 @@ export function createAgent(
 export function decide(agent: Agent, inputs: readonly number[]): string {
   const outputs = predictHiddenNetwork(agent.network, inputs);
 
+  if (outputs.length !== agent.actions.length) {
+    throw new Error("Saídas da rede não combinam com as ações do agent.");
+  }
+
+  if (outputs.some((output) => !Number.isFinite(output))) {
+    throw new Error("A rede devolveu saída inválida.");
+  }
+
   let bestIndex = 0;
   let bestOutput = outputs[0];
 

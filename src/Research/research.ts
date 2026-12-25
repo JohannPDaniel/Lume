@@ -4,6 +4,44 @@ export type ResearchPage = {
   text: string;
 };
 
+function isLocalHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+
+  if (host === "localhost" || host.endsWith(".local")) {
+    return true;
+  }
+
+  if (host.includes(":")) {
+    return (
+      host === "::1" ||
+      host.startsWith("fe8") ||
+      host.startsWith("fe9") ||
+      host.startsWith("fea") ||
+      host.startsWith("feb") ||
+      host.startsWith("fc") ||
+      host.startsWith("fd")
+    );
+  }
+
+  const parts = host.split(".").map(Number);
+
+  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part))) {
+    return false;
+  }
+
+  const first = parts[0] ?? -1;
+  const second = parts[1] ?? -1;
+
+  return (
+    first === 0 ||
+    first === 10 ||
+    first === 127 ||
+    (first === 172 && second >= 16 && second <= 31) ||
+    (first === 192 && second === 168) ||
+    (first === 169 && second === 254)
+  );
+}
+
 export function normalizeResearchUrl(rawUrl: string): string {
   const trimmedUrl = rawUrl.trim();
   const urlWithProtocol = /^https?:\/\//i.test(trimmedUrl)
@@ -12,8 +50,8 @@ export function normalizeResearchUrl(rawUrl: string): string {
 
   const url = new URL(urlWithProtocol);
 
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error(`Endereço de pesquisa não permitido: ${rawUrl}`);
+  if (isLocalHostname(url.hostname)) {
+    throw new Error(`Endereço local não permitido na pesquisa: ${rawUrl}`);
   }
 
   return url.toString();

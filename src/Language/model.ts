@@ -16,7 +16,7 @@ import {
 } from "./embedding.ts";
 
 import { encodeKnownText, encodeText, type Vocabulary } from "./vocabulary.ts";
-import { sigmoid } from "../Brain/brain.ts";
+import { predict, sigmoid, sigmoidDerivative } from "../Brain/brain.ts";
 
 export type LanguageModel = {
   embedding: Embedding;
@@ -269,7 +269,6 @@ export async function loadLanguageModel(
     saved.embeddingDimension !== embeddingDimension ||
     saved.contextSize !== contextSize ||
     saved.hiddenCount === undefined ||
-    saved.hiddenCount > hiddenCount ||
     saved.vocabularySize === undefined ||
     saved.vocabularySize > vocabulary.tokens.length ||
     !saved.embedding ||
@@ -366,22 +365,11 @@ function languageForward(
   const inputs = languageContextInput(model, contextIds);
 
   const hidden = model.network.hiddenNeurons.map((neuron) =>
-    sigmoid(
-      neuron.bias +
-        neuron.weights.reduce(
-          (sum, weight, index) => sum + weight * (inputs[index] ?? 0),
-          0,
-        ),
-    ),
+    sigmoid(predict(neuron, inputs)),
   );
 
-  const logits = model.network.outputNeurons.map(
-    (neuron) =>
-      neuron.bias +
-      neuron.weights.reduce(
-        (sum, weight, index) => sum + weight * (hidden[index] ?? 0),
-        0,
-      ),
+  const logits = model.network.outputNeurons.map((neuron) =>
+    predict(neuron, hidden),
   );
 
   const outputs = logits.map((logit) => sigmoid(logit));
@@ -467,7 +455,7 @@ export function trainLanguageExamples(
 
       const outputDeltas = outputs.map((output, tokenId) => {
         const expected = tokenId === example.targetId ? 1 : 0;
-        return 2 * (output - expected) * output * (1 - output);
+        return 2 * (output - expected) * sigmoidDerivative(output);
       });
 
       const hiddenDeltas = hidden.map((activation, hiddenIndex) => {
@@ -477,7 +465,7 @@ export function trainLanguageExamples(
             (outputDeltas[tokenId] ?? 0) * (neuron.weights[hiddenIndex] ?? 0),
           0,
         );
-        return received * activation * (1 - activation);
+        return received * sigmoidDerivative(activation);
       });
 
       const inputDeltas = inputs.map((_, inputIndex) =>

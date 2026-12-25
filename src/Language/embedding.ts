@@ -16,10 +16,19 @@ export function createEmbedding(
   }
 
   const vectors = Array.from({ length: tokenCount }, () =>
-    Array.from({ length: dimension }, () => Math.random() * 2 - 1),
+    randomVector(dimension),
   );
 
   return { dimension, vectors };
+}
+
+function randomVector(dimension: number): number[] {
+  const limit = 1 / Math.sqrt(dimension);
+
+  return Array.from(
+    { length: dimension },
+    () => Math.random() * 2 * limit - limit,
+  );
 }
 
 export function ensureEmbeddingTokenCount(
@@ -27,7 +36,9 @@ export function ensureEmbeddingTokenCount(
   tokenCount: number,
 ): boolean {
   if (!Number.isInteger(tokenCount) || tokenCount <= 0) {
-    throw new Error("A quantidade de tokens precisa ser um número inteiro positivo.");
+    throw new Error(
+      "A quantidade de tokens precisa ser um número inteiro positivo.",
+    );
   }
 
   if (tokenCount < embedding.vectors.length) {
@@ -39,9 +50,7 @@ export function ensureEmbeddingTokenCount(
   }
 
   while (embedding.vectors.length < tokenCount) {
-    embedding.vectors.push(
-      Array.from({ length: embedding.dimension }, () => Math.random() * 2 - 1),
-    );
+    embedding.vectors.push(randomVector(embedding.dimension));
   }
 
   return true;

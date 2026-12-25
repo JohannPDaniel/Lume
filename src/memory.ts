@@ -61,6 +61,26 @@ export async function saveMemoryEntry(
   await appendFile(path, `${prefix}${JSON.stringify(entry)}\n`, "utf8");
 }
 
+function isMemoryEntry(value: unknown): value is MemoryEntry {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  const entry = value as Partial<MemoryEntry>;
+
+  return (
+    typeof entry.action === "string" &&
+    typeof entry.input === "object" &&
+    entry.input !== null &&
+    !Array.isArray(entry.input) &&
+    Object.values(entry.input).every((item) => typeof item === "string") &&
+    typeof entry.result === "string" &&
+    (entry.ok === undefined || typeof entry.ok === "boolean") &&
+    typeof entry.createdAt === "string" &&
+    !Number.isNaN(Date.parse(entry.createdAt))
+  );
+}
+
 export async function loadMemory(path: string): Promise<Memory> {
   let text: string;
 
@@ -76,8 +96,25 @@ export async function loadMemory(path: string): Promise<Memory> {
 
   const entries = text
     .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line) => JSON.parse(line) as MemoryEntry);
+    .map((line, index) => ({ line, number: index + 1 }))
+    .filter(({ line }) => line.trim() !== "")
+    .map(({ line, number }) => {
+      let parsed: unknown;
+
+      try {
+        parsed = JSON.parse(line);
+      } catch {
+        throw new Error(`Memória corrompida na linha ${number}: ${path}`);
+      }
+
+      if (!isMemoryEntry(parsed)) {
+        throw new Error(
+          `Entrada de memória inválida na linha ${number}: ${path}`,
+        );
+      }
+
+      return parsed;
+    });
 
   return { entries };
 }

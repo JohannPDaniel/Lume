@@ -91,7 +91,7 @@ export async function loadLanguageMemory(
   }
 
   if (text.trim() === "") {
-    return createLanguageMemory();
+    throw new Error("A memória de linguagem salva está vazia.");
   }
 
   const saved = JSON.parse(text) as {

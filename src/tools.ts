@@ -1,5 +1,6 @@
+import { existsSync, realpathSync } from "node:fs";
 import { access, readFile, readdir, writeFile } from "node:fs/promises";
-import { resolve, sep } from "node:path";
+import { dirname, resolve, sep } from "node:path";
 import { config } from "./config.ts";
 
 export type ToolInput = Readonly<Record<string, string>>;
@@ -117,13 +118,33 @@ export function resolveAllowedPath(path: string): string {
   const workspacePath = resolve(config.workspacePath);
   const targetPath = resolve(path);
 
-  const workspaceCheck = workspacePath.toLowerCase();
-  const targetCheck = targetPath.toLowerCase();
+  const isInside = (candidate: string, root: string): boolean => {
+    const candidateCheck = candidate.toLowerCase();
+    const rootCheck = root.toLowerCase();
 
-  if (
-    targetCheck !== workspaceCheck &&
-    !targetCheck.startsWith(workspaceCheck + sep)
-  ) {
+    return (
+      candidateCheck === rootCheck ||
+      candidateCheck.startsWith(rootCheck + sep)
+    );
+  };
+
+  if (!isInside(targetPath, workspacePath)) {
+    throw new Error(`Caminho fora da pasta permitida: ${path}`);
+  }
+
+  if (!existsSync(workspacePath)) {
+    return targetPath;
+  }
+
+  const realWorkspacePath = realpathSync(workspacePath);
+
+  let existingPath = targetPath;
+
+  while (!existsSync(existingPath)) {
+    existingPath = dirname(existingPath);
+  }
+
+  if (!isInside(realpathSync(existingPath), realWorkspacePath)) {
     throw new Error(`Caminho fora da pasta permitida: ${path}`);
   }
 

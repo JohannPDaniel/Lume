@@ -9,6 +9,12 @@ export type Neuron = {
 };
 
 export function createNeuron(inputCount: number): Neuron {
+  if (!Number.isInteger(inputCount) || inputCount <= 0) {
+    throw new Error(
+      "A quantidade de entradas precisa ser um número inteiro positivo.",
+    );
+  }
+
   const weights: number[] = [];
 
   for (let index = 0; index < inputCount; index++) {
@@ -48,6 +54,10 @@ export function meanSquaredError(
   neuron: Neuron,
   examples: readonly Example[],
 ): number {
+  if (examples.length === 0) {
+    throw new Error("Precisa de pelo menos um exemplo para medir o erro.");
+  }
+
   let squaredErrorSum = 0;
 
   for (const example of examples) {

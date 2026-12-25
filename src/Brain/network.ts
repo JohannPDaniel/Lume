@@ -163,7 +163,7 @@ export function hiddenNetworkError(
   examples: readonly NetworkExample[],
 ): number {
   if (examples.length === 0) {
-    return 0;
+    throw new Error("Precisa de pelo menos um exemplo para medir o erro.");
   }
 
   let squaredErrorSum = 0;
@@ -355,7 +355,9 @@ export function ensureHiddenCount(
   desiredHiddenCount: number,
 ): boolean {
   if (!Number.isInteger(desiredHiddenCount) || desiredHiddenCount <= 0) {
-    throw new Error("O tamanho desejado precisa ser um número inteiro positivo.");
+    throw new Error(
+      "O tamanho desejado precisa ser um número inteiro positivo.",
+    );
   }
 
   const currentHiddenCount = network.hiddenNeurons.length;

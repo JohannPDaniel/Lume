@@ -1,21 +1,31 @@
 export const config = {
+  // Decisão
   inputCount: 4,
   hiddenCount: 32,
+  learningRate: 0.5,
+  epochs: 20000,
+  examplesPath: "data/examples.json",
   memoryPath: "data/memory.jsonl",
   memorySeedPath: "data/memory.seed.jsonl",
   weightsPath: "data/weights.json",
   weightsSeedPath: "data/weights.seed.json",
   workspacePath: "workspace",
-  examplesPath: "data/examples.json",
-  vocabularyPath: "data/vocabulary.json",
-  vocabularySeedPath: "data/vocabulary.seed.json",
+
+  // Linguagem
+  languageHiddenCount: 32,
   embeddingDimension: 16,
   languageContextSize: 8,
   languageMinimumConfidence: 0.35,
+  languageLearningRate: 0.5,
+  languageEpochs: 500,
+  languageGrowthStep: 8,
+  languageRoutineEpochsPerRound: 50,
+  languageRoutineMaximumRounds: 40,
+  languageForgettingProofTolerance: 0.05,
+  vocabularyPath: "data/vocabulary.json",
+  vocabularySeedPath: "data/vocabulary.seed.json",
   languageModelPath: "data/language-model.json",
   languageModelSeedPath: "data/language-model.seed.json",
   languageMemoryPath: "data/language-memory.json",
   languageMemorySeedPath: "data/language-memory.seed.json",
-  learningRate: 0.5,
-  epochs: 20000,
-};
+} as const;

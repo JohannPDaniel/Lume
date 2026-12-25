@@ -34,7 +34,10 @@ export function encodeText(vocabulary: Vocabulary, text: string): number[] {
   return tokenizeText(text).map((token) => ensureToken(vocabulary, token));
 }
 
-export function encodeKnownText(vocabulary: Vocabulary, text: string): number[] {
+export function encodeKnownText(
+  vocabulary: Vocabulary,
+  text: string,
+): number[] {
   return tokenizeText(text).map((token) => {
     const id = vocabulary.tokens.indexOf(token);
 
@@ -73,7 +76,7 @@ export async function loadVocabulary(path: string): Promise<Vocabulary> {
   }
 
   if (text.trim() === "") {
-    return createVocabulary();
+    throw new Error("O vocabulário salvo está vazio.");
   }
 
   const saved = JSON.parse(text) as {

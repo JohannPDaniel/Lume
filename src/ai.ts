@@ -306,6 +306,17 @@ async function loadExamples(
     saved.actions.length === ai.agent.actions.length &&
     saved.actions.every((action, index) => action === ai.agent.actions[index]);
 
+  const expectedInputs = [
+    "fileExists",
+    "hasContent",
+    "lastFailed",
+    "isDirectory",
+  ];
+
+  const sameInputs =
+    saved.inputs.length === expectedInputs.length &&
+    saved.inputs.every((input, index) => input === expectedInputs[index]);
+  
   const sameExamples =
     saved.examples.length > 0 &&
     saved.examples.every(
@@ -314,7 +325,7 @@ async function loadExamples(
         example.outputs.length === ai.agent.actions.length,
     );
 
-  if (saved.inputs.length !== ai.inputCount || !sameActions || !sameExamples) {
+  if (!sameInputs || !sameActions || !sameExamples) {
     throw new Error("Os exemplos salvos não combinam com a IA atual.");
   }
 

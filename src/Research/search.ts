@@ -90,16 +90,27 @@ export async function researchQuestionOnWikipedia(
 ): Promise<ResearchedSource[]> {
   const results = await searchWikipedia(question, limit);
   const sources: ResearchedSource[] = [];
+  let failures = 0;
 
   for (const result of results) {
-    const page = await researchUrl(result.url);
+    try {
+      const page = await researchUrl(result.url);
 
-    sources.push({
-      title: result.title,
-      description: result.description,
-      url: page.url,
-      text: page.text,
-    });
+      sources.push({
+        title: result.title,
+        description: result.description,
+        url: page.url,
+        text: page.text,
+      });
+    } catch {
+      failures += 1;
+    }
+  }
+
+  if (results.length > 0 && sources.length === 0) {
+    throw new Error(
+      `Nenhuma fonte pôde ser lida para: ${question} (${failures} falhas)`,
+    );
   }
 
   return sources;

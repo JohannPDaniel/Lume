@@ -2,6 +2,9 @@ node_modules
 
 data/memory.jsonl
 data/weights.json
+data/vocabulary.json
+data/language-model.json
+data/language-memory.json
 data/*.backup.json
 data/*.backup.jsonl
 workspace/*.txt
