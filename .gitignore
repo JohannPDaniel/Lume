@@ -6,5 +6,3 @@ data/*.backup.json
 data/*.backup.jsonl
 workspace/*.txt
 teste-*.txt
-
-teste-embedding.ts
