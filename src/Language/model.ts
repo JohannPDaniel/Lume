@@ -10,7 +10,6 @@ import {
 } from "../Brain/network.ts";
 
 import {
-  contextVector,
   createEmbedding,
   ensureEmbeddingTokenCount,
   type Embedding,
@@ -22,6 +21,7 @@ import { sigmoid } from "../Brain/brain.ts";
 export type LanguageModel = {
   embedding: Embedding;
   network: HiddenNetwork;
+  contextSize: number;
 };
 
 export type NextTokenPrediction = {
@@ -43,15 +43,50 @@ export function createLanguageModel(
   vocabulary: Vocabulary,
   embeddingDimension: number,
   hiddenCount: number,
+  contextSize: number = 8,
 ): LanguageModel {
+  if (!Number.isInteger(contextSize) || contextSize <= 0) {
+    throw new Error("O contexto precisa guardar pelo menos um token.");
+  }
+
   return {
     embedding: createEmbedding(vocabulary.tokens.length, embeddingDimension),
     network: createHiddenNetwork(
-      embeddingDimension,
+      embeddingDimension * contextSize,
       hiddenCount,
       vocabulary.tokens.length,
     ),
+    contextSize,
   };
+}
+
+export function languageContextInput(
+  model: LanguageModel,
+  contextIds: readonly number[],
+): number[] {
+  const safeContextIds =
+    contextIds.length === 0 ? [1] : contextIds.slice(-model.contextSize);
+  const inputs = Array.from(
+    { length: model.contextSize * model.embedding.dimension },
+    () => 0,
+  );
+  const firstSlot = model.contextSize - safeContextIds.length;
+
+  safeContextIds.forEach((tokenId, index) => {
+    const vector = model.embedding.vectors[tokenId];
+
+    if (!vector) {
+      throw new Error("O contexto tem token fora do vocabulário do modelo.");
+    }
+
+    const start = (firstSlot + index) * model.embedding.dimension;
+
+    vector.forEach((value, dimension) => {
+      inputs[start + dimension] = value;
+    });
+  });
+
+  return inputs;
 }
 
 export function ensureLanguageModelVocabulary(
@@ -90,7 +125,7 @@ export function predictNextToken(
   const safeContextIds = contextIds.length === 0 ? [1] : contextIds;
   const outputs = predictHiddenNetwork(
     model.network,
-    contextVector(model.embedding, safeContextIds),
+    languageContextInput(model, safeContextIds),
   );
 
   let bestTokenId = 0;
@@ -137,7 +172,7 @@ export function buildNextTokenExamples(
     const contextIds = sequence.slice(Math.max(0, index - contextSize), index);
 
     examples.push({
-      inputs: contextVector(model.embedding, contextIds),
+      inputs: languageContextInput(model, contextIds),
       outputs: Array.from({ length: vocabulary.tokens.length }, (_, tokenId) =>
         tokenId === targetId ? 1 : 0,
       ),
@@ -175,6 +210,7 @@ export async function saveLanguageModel(
   const saved = {
     embeddingDimension: model.embedding.dimension,
     hiddenCount: model.network.hiddenNeurons.length,
+    contextSize: model.contextSize,
     vocabularySize: model.embedding.vectors.length,
     embedding: model.embedding,
     network: model.network,
@@ -188,6 +224,7 @@ export async function loadLanguageModel(
   vocabulary: Vocabulary,
   embeddingDimension: number,
   hiddenCount: number,
+  contextSize: number = 8,
 ): Promise<LanguageModel> {
   let text: string;
 
@@ -195,18 +232,29 @@ export async function loadLanguageModel(
     text = await readFile(path, "utf8");
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return createLanguageModel(vocabulary, embeddingDimension, hiddenCount);
+      return createLanguageModel(
+        vocabulary,
+        embeddingDimension,
+        hiddenCount,
+        contextSize,
+      );
     }
     throw error;
   }
 
   if (text.trim() === "") {
-    return createLanguageModel(vocabulary, embeddingDimension, hiddenCount);
+    return createLanguageModel(
+      vocabulary,
+      embeddingDimension,
+      hiddenCount,
+      contextSize,
+    );
   }
 
   const saved = JSON.parse(text) as {
     embeddingDimension?: number;
     hiddenCount?: number;
+    contextSize?: number;
     vocabularySize?: number;
     embedding?: Partial<Embedding>;
     network?: Partial<HiddenNetwork>;
@@ -214,6 +262,7 @@ export async function loadLanguageModel(
 
   if (
     saved.embeddingDimension !== embeddingDimension ||
+    saved.contextSize !== contextSize ||
     saved.hiddenCount === undefined ||
     saved.hiddenCount > hiddenCount ||
     saved.vocabularySize === undefined ||
@@ -236,7 +285,7 @@ export async function loadLanguageModel(
     !saved.network.hiddenNeurons.every(
       (neuron) =>
         Array.isArray(neuron.weights) &&
-        neuron.weights.length === embeddingDimension &&
+        neuron.weights.length === embeddingDimension * contextSize &&
         typeof neuron.bias === "number",
     ) ||
     !saved.network.outputNeurons.every(
@@ -260,6 +309,7 @@ export async function loadLanguageModel(
       hiddenNeurons: saved.network.hiddenNeurons,
       outputNeurons: saved.network.outputNeurons,
     },
+    contextSize,
   };
 
   if (saved.hiddenCount < hiddenCount) {
@@ -308,7 +358,7 @@ function languageForward(
   model: LanguageModel,
   contextIds: readonly number[],
 ): { inputs: number[]; hidden: number[]; outputs: number[] } {
-  const inputs = contextVector(model.embedding, contextIds);
+  const inputs = languageContextInput(model, contextIds);
 
   const hidden = model.network.hiddenNeurons.map((neuron) =>
     sigmoid(
@@ -398,8 +448,7 @@ export function trainLanguageExamples(
         example.targetId < 0 ||
         example.targetId >= model.network.outputNeurons.length ||
         example.contextIds.some(
-          (tokenId) =>
-            tokenId < 0 || tokenId >= model.embedding.vectors.length,
+          (tokenId) => tokenId < 0 || tokenId >= model.embedding.vectors.length,
         )
       ) {
         throw new Error("A lição tem token fora do vocabulário do modelo.");
@@ -419,8 +468,7 @@ export function trainLanguageExamples(
         const received = model.network.outputNeurons.reduce(
           (sum, neuron, tokenId) =>
             sum +
-            (outputDeltas[tokenId] ?? 0) *
-              (neuron.weights[hiddenIndex] ?? 0),
+            (outputDeltas[tokenId] ?? 0) * (neuron.weights[hiddenIndex] ?? 0),
           0,
         );
         return received * activation * (1 - activation);
@@ -436,7 +484,11 @@ export function trainLanguageExamples(
         ),
       );
 
-      for (let tokenId = 0; tokenId < model.network.outputNeurons.length; tokenId++) {
+      for (
+        let tokenId = 0;
+        tokenId < model.network.outputNeurons.length;
+        tokenId++
+      ) {
         const neuron = model.network.outputNeurons[tokenId];
 
         if (!neuron) {
@@ -445,7 +497,11 @@ export function trainLanguageExamples(
 
         neuron.bias -= learningRate * (outputDeltas[tokenId] ?? 0);
 
-        for (let hiddenIndex = 0; hiddenIndex < neuron.weights.length; hiddenIndex++) {
+        for (
+          let hiddenIndex = 0;
+          hiddenIndex < neuron.weights.length;
+          hiddenIndex++
+        ) {
           neuron.weights[hiddenIndex] =
             (neuron.weights[hiddenIndex] ?? 0) -
             learningRate *
@@ -454,7 +510,11 @@ export function trainLanguageExamples(
         }
       }
 
-      for (let hiddenIndex = 0; hiddenIndex < model.network.hiddenNeurons.length; hiddenIndex++) {
+      for (
+        let hiddenIndex = 0;
+        hiddenIndex < model.network.hiddenNeurons.length;
+        hiddenIndex++
+      ) {
         const neuron = model.network.hiddenNeurons[hiddenIndex];
 
         if (!neuron) {
@@ -463,7 +523,11 @@ export function trainLanguageExamples(
 
         neuron.bias -= learningRate * (hiddenDeltas[hiddenIndex] ?? 0);
 
-        for (let inputIndex = 0; inputIndex < neuron.weights.length; inputIndex++) {
+        for (
+          let inputIndex = 0;
+          inputIndex < neuron.weights.length;
+          inputIndex++
+        ) {
           neuron.weights[inputIndex] =
             (neuron.weights[inputIndex] ?? 0) -
             learningRate *
@@ -472,20 +536,24 @@ export function trainLanguageExamples(
         }
       }
 
-      for (const tokenId of example.contextIds) {
+      const safeContextIds = example.contextIds.slice(-model.contextSize);
+      const firstSlot = model.contextSize - safeContextIds.length;
+
+      safeContextIds.forEach((tokenId, index) => {
         const vector = model.embedding.vectors[tokenId];
 
         if (!vector) {
-          continue;
+          return;
         }
 
-        for (let inputIndex = 0; inputIndex < vector.length; inputIndex++) {
-          vector[inputIndex] =
-            (vector[inputIndex] ?? 0) -
-            (learningRate * (inputDeltas[inputIndex] ?? 0)) /
-              example.contextIds.length;
+        const start = (firstSlot + index) * model.embedding.dimension;
+
+        for (let dimension = 0; dimension < vector.length; dimension++) {
+          vector[dimension] =
+            (vector[dimension] ?? 0) -
+            learningRate * (inputDeltas[start + dimension] ?? 0);
         }
-      }
+      });
     }
   }
 
