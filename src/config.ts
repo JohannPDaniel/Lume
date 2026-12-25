@@ -7,6 +7,8 @@ export const config = {
   weightsSeedPath: "data/weights.seed.json",
   workspacePath: "workspace",
   examplesPath: "data/examples.json",
+  vocabularyPath: "data/vocabulary.json",
+  vocabularySeedPath: "data/vocabulary.seed.json",
   learningRate: 0.5,
   epochs: 20000,
 };
