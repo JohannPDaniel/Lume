@@ -11,6 +11,7 @@ export const config = {
   vocabularySeedPath: "data/vocabulary.seed.json",
   embeddingDimension: 16,
   languageContextSize: 8,
+  languageMinimumConfidence: 0.35,
   languageModelPath: "data/language-model.json",
   languageModelSeedPath: "data/language-model.seed.json",
   languageMemoryPath: "data/language-memory.json",

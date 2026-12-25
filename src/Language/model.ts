@@ -39,6 +39,11 @@ export type LanguageExample = {
   targetId: number;
 };
 
+export type NextTokenConfidence = {
+  tokenId: number;
+  probability: number;
+};
+
 export function createLanguageModel(
   vocabulary: Vocabulary,
   embeddingDimension: number,
@@ -357,7 +362,7 @@ export function generateTokenIds(
 function languageForward(
   model: LanguageModel,
   contextIds: readonly number[],
-): { inputs: number[]; hidden: number[]; outputs: number[] } {
+): { inputs: number[]; hidden: number[]; outputs: number[]; logits: number[] } {
   const inputs = languageContextInput(model, contextIds);
 
   const hidden = model.network.hiddenNeurons.map((neuron) =>
@@ -370,17 +375,18 @@ function languageForward(
     ),
   );
 
-  const outputs = model.network.outputNeurons.map((neuron) =>
-    sigmoid(
+  const logits = model.network.outputNeurons.map(
+    (neuron) =>
       neuron.bias +
-        neuron.weights.reduce(
-          (sum, weight, index) => sum + weight * (hidden[index] ?? 0),
-          0,
-        ),
-    ),
+      neuron.weights.reduce(
+        (sum, weight, index) => sum + weight * (hidden[index] ?? 0),
+        0,
+      ),
   );
 
-  return { inputs, hidden, outputs };
+  const outputs = logits.map((logit) => sigmoid(logit));
+
+  return { inputs, hidden, outputs, logits };
 }
 
 export function buildLanguageExamples(
@@ -576,4 +582,38 @@ export function learnLanguageText(
   const examples = buildLanguageExamples(vocabulary, text, contextSize);
 
   return trainLanguageExamples(model, examples, learningRate, epochs);
+}
+
+export function nextTokenProbabilities(
+  model: LanguageModel,
+  contextIds: readonly number[],
+): number[] {
+  const safeContextIds = contextIds.length === 0 ? [1] : contextIds;
+  const { logits } = languageForward(model, safeContextIds);
+  const biggestLogit = Math.max(...logits);
+  const strengths = logits.map((logit) => Math.exp(logit - biggestLogit));
+  const totalStrength = strengths.reduce((sum, strength) => sum + strength, 0);
+
+  return strengths.map((strength) => strength / totalStrength);
+}
+
+export function predictNextTokenWithConfidence(
+  model: LanguageModel,
+  contextIds: readonly number[],
+): NextTokenConfidence {
+  const probabilities = nextTokenProbabilities(model, contextIds);
+
+  let bestTokenId = 0;
+  let bestProbability = probabilities[0] ?? 0;
+
+  for (let tokenId = 1; tokenId < probabilities.length; tokenId++) {
+    const probability = probabilities[tokenId];
+
+    if (probability !== undefined && probability > bestProbability) {
+      bestTokenId = tokenId;
+      bestProbability = probability;
+    }
+  }
+
+  return { tokenId: bestTokenId, probability: bestProbability };
 }

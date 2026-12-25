@@ -11,6 +11,7 @@ import {
   ensureLanguageModelVocabulary,
   generateTokenIds,
   loadLanguageModel,
+  predictNextTokenWithConfidence,
   saveLanguageModel,
   type LanguageModel,
   type LanguageTrainingResult,
@@ -34,6 +35,12 @@ export type LanguageBrain = {
   vocabulary: Vocabulary;
   model: LanguageModel;
   memory: LanguageMemory;
+};
+
+export type LanguageGeneration = {
+  text: string;
+  confidence: number;
+  known: boolean;
 };
 
 export async function loadLanguageBrain(
@@ -162,4 +169,68 @@ export async function saveConfiguredLanguageBrain(
   brain: LanguageBrain,
 ): Promise<void> {
   await saveLanguageBrain(brain, languageBrainLivePaths());
+}
+
+export function generateLanguageBrainTextWithConfidence(
+  brain: LanguageBrain,
+  prompt: string,
+  maxNewTokens: number,
+  minimumConfidence: number,
+): LanguageGeneration {
+  if (brain.memory.sentences.length === 0) {
+    return { text: "Não sei ainda.", confidence: 0, known: false };
+  }
+
+  const promptIds =
+    prompt.trim() === "" ? [] : encodeText(brain.vocabulary, prompt);
+
+  ensureLanguageModelVocabulary(brain.model, brain.vocabulary);
+
+  const sequence = [1, ...promptIds];
+  const generatedIds: number[] = [];
+  let weakestConfidence = 1;
+
+  for (let count = 0; count < maxNewTokens; count++) {
+    const prediction = predictNextTokenWithConfidence(
+      brain.model,
+      sequence.slice(-brain.model.contextSize),
+    );
+
+    if (prediction.tokenId === 2) {
+      break;
+    }
+
+    if (prediction.probability < minimumConfidence) {
+      return {
+        text: "Não sei ainda.",
+        confidence: prediction.probability,
+        known: false,
+      };
+    }
+
+    weakestConfidence = Math.min(weakestConfidence, prediction.probability);
+    generatedIds.push(prediction.tokenId);
+    sequence.push(prediction.tokenId);
+  }
+
+  return {
+    text: decodeTokens(brain.vocabulary, generatedIds)
+      .join(" ")
+      .replace(/\s+([,.!?;:])/g, "$1"),
+    confidence: generatedIds.length === 0 ? 0 : weakestConfidence,
+    known: generatedIds.length > 0,
+  };
+}
+
+export function answerLanguageBrainPrompt(
+  brain: LanguageBrain,
+  prompt: string,
+  maxNewTokens: number,
+): LanguageGeneration {
+  return generateLanguageBrainTextWithConfidence(
+    brain,
+    prompt,
+    maxNewTokens,
+    config.languageMinimumConfidence,
+  );
 }
