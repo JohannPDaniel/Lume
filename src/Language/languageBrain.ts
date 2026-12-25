@@ -171,6 +171,15 @@ export async function saveConfiguredLanguageBrain(
   await saveLanguageBrain(brain, languageBrainLivePaths());
 }
 
+function effectiveLanguageMinimumConfidence(
+  brain: LanguageBrain,
+  minimumConfidence: number,
+): number {
+  const randomConfidence = 1 / Math.max(1, brain.vocabulary.tokens.length);
+
+  return Math.min(minimumConfidence, Math.max(0.05, randomConfidence * 3));
+}
+
 export function generateLanguageBrainTextWithConfidence(
   brain: LanguageBrain,
   prompt: string,
@@ -181,9 +190,14 @@ export function generateLanguageBrainTextWithConfidence(
     return { text: "Não sei ainda.", confidence: 0, known: false };
   }
 
+  const effectiveMinimumConfidence = effectiveLanguageMinimumConfidence(
+    brain,
+    minimumConfidence,
+  );
+
   const promptIds =
     prompt.trim() === "" ? [] : encodeText(brain.vocabulary, prompt);
-
+  
   ensureLanguageModelVocabulary(brain.model, brain.vocabulary);
 
   const sequence = [1, ...promptIds];
@@ -200,7 +214,7 @@ export function generateLanguageBrainTextWithConfidence(
       break;
     }
 
-    if (prediction.probability < minimumConfidence) {
+    if (prediction.probability < effectiveMinimumConfidence) {
       return {
         text: "Não sei ainda.",
         confidence: prediction.probability,
