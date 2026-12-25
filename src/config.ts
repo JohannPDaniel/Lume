@@ -9,6 +9,7 @@ export const config = {
   examplesPath: "data/examples.json",
   vocabularyPath: "data/vocabulary.json",
   vocabularySeedPath: "data/vocabulary.seed.json",
+  embeddingDimension: 16,
   learningRate: 0.5,
   epochs: 20000,
 };
