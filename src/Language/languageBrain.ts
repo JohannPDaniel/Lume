@@ -1,3 +1,5 @@
+import { access } from "node:fs/promises";
+import { config } from "../config.ts";
 import {
   learnLanguageTextWithMemory,
   loadLanguageMemory,
@@ -99,4 +101,65 @@ export function generateLanguageBrainText(
   return decodeTokens(brain.vocabulary, generatedIds)
     .join(" ")
     .replace(/\s+([,.!?;:])/g, "$1");
+}
+
+export function languageBrainLivePaths(): LanguageBrainPaths {
+  return {
+    vocabularyPath: config.vocabularyPath,
+    languageModelPath: config.languageModelPath,
+    languageMemoryPath: config.languageMemoryPath,
+  };
+}
+
+export function languageBrainSeedPaths(): LanguageBrainPaths {
+  return {
+    vocabularyPath: config.vocabularySeedPath,
+    languageModelPath: config.languageModelSeedPath,
+    languageMemoryPath: config.languageMemorySeedPath,
+  };
+}
+
+async function existingLanguagePath(
+  livePath: string,
+  seedPath: string,
+): Promise<string> {
+  try {
+    await access(livePath);
+    return livePath;
+  } catch {
+    return seedPath;
+  }
+}
+
+export async function loadConfiguredLanguageBrain(): Promise<LanguageBrain> {
+  const livePaths = languageBrainLivePaths();
+  const seedPaths = languageBrainSeedPaths();
+
+  const paths: LanguageBrainPaths = {
+    vocabularyPath: await existingLanguagePath(
+      livePaths.vocabularyPath,
+      seedPaths.vocabularyPath,
+    ),
+    languageModelPath: await existingLanguagePath(
+      livePaths.languageModelPath,
+      seedPaths.languageModelPath,
+    ),
+    languageMemoryPath: await existingLanguagePath(
+      livePaths.languageMemoryPath,
+      seedPaths.languageMemoryPath,
+    ),
+  };
+
+  return loadLanguageBrain(
+    paths,
+    config.embeddingDimension,
+    config.hiddenCount,
+    config.languageContextSize,
+  );
+}
+
+export async function saveConfiguredLanguageBrain(
+  brain: LanguageBrain,
+): Promise<void> {
+  await saveLanguageBrain(brain, languageBrainLivePaths());
 }
