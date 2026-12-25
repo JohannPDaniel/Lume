@@ -16,7 +16,8 @@ import {
   type Embedding,
 } from "./embedding.ts";
 
-import { encodeKnownText, type Vocabulary } from "./vocabulary.ts";
+import { encodeKnownText, encodeText, type Vocabulary } from "./vocabulary.ts";
+import { sigmoid } from "../Brain/brain.ts";
 
 export type LanguageModel = {
   embedding: Embedding;
@@ -31,6 +32,11 @@ export type NextTokenPrediction = {
 export type LanguageTrainingResult = {
   errorBefore: number;
   errorAfter: number;
+};
+
+export type LanguageExample = {
+  contextIds: number[];
+  targetId: number;
 };
 
 export function createLanguageModel(
@@ -113,7 +119,9 @@ export function buildNextTokenExamples(
   }
 
   if (model.network.outputNeurons.length !== vocabulary.tokens.length) {
-    throw new Error("O modelo precisa crescer para o vocabulário atual antes da lição.");
+    throw new Error(
+      "O modelo precisa crescer para o vocabulário atual antes da lição.",
+    );
   }
 
   const sequence = [1, ...encodeKnownText(vocabulary, text), 2];
@@ -126,10 +134,7 @@ export function buildNextTokenExamples(
       throw new Error("Falta o próximo token nesta posição da frase.");
     }
 
-    const contextIds = sequence.slice(
-      Math.max(0, index - contextSize),
-      index,
-    );
+    const contextIds = sequence.slice(Math.max(0, index - contextSize), index);
 
     examples.push({
       inputs: contextVector(model.embedding, contextIds),
@@ -162,7 +167,9 @@ export async function saveLanguageModel(
   path: string,
 ): Promise<void> {
   if (model.embedding.vectors.length !== model.network.outputNeurons.length) {
-    throw new Error("Embedding e saída precisam ter o mesmo tamanho do vocabulário.");
+    throw new Error(
+      "Embedding e saída precisam ter o mesmo tamanho do vocabulário.",
+    );
   }
 
   const saved = {
@@ -239,7 +246,9 @@ export async function loadLanguageModel(
         typeof neuron.bias === "number",
     )
   ) {
-    throw new Error("O modelo de linguagem salvo não combina com a Lume atual.");
+    throw new Error(
+      "O modelo de linguagem salvo não combina com a Lume atual.",
+    );
   }
 
   const model: LanguageModel = {
@@ -269,7 +278,9 @@ export function generateTokenIds(
   contextSize: number,
 ): number[] {
   if (!Number.isInteger(maxNewTokens) || maxNewTokens < 0) {
-    throw new Error("A quantidade máxima de tokens novos não pode ser negativa.");
+    throw new Error(
+      "A quantidade máxima de tokens novos não pode ser negativa.",
+    );
   }
 
   if (!Number.isInteger(contextSize) || contextSize <= 0) {
@@ -280,10 +291,7 @@ export function generateTokenIds(
   const generated: number[] = [];
 
   for (let count = 0; count < maxNewTokens; count++) {
-    const prediction = predictNextToken(
-      model,
-      sequence.slice(-contextSize),
-    );
+    const prediction = predictNextToken(model, sequence.slice(-contextSize));
 
     if (prediction.tokenId === 2) {
       break;
@@ -294,4 +302,210 @@ export function generateTokenIds(
   }
 
   return generated;
+}
+
+function languageForward(
+  model: LanguageModel,
+  contextIds: readonly number[],
+): { inputs: number[]; hidden: number[]; outputs: number[] } {
+  const inputs = contextVector(model.embedding, contextIds);
+
+  const hidden = model.network.hiddenNeurons.map((neuron) =>
+    sigmoid(
+      neuron.bias +
+        neuron.weights.reduce(
+          (sum, weight, index) => sum + weight * (inputs[index] ?? 0),
+          0,
+        ),
+    ),
+  );
+
+  const outputs = model.network.outputNeurons.map((neuron) =>
+    sigmoid(
+      neuron.bias +
+        neuron.weights.reduce(
+          (sum, weight, index) => sum + weight * (hidden[index] ?? 0),
+          0,
+        ),
+    ),
+  );
+
+  return { inputs, hidden, outputs };
+}
+
+export function buildLanguageExamples(
+  vocabulary: Vocabulary,
+  text: string,
+  contextSize: number,
+): LanguageExample[] {
+  if (!Number.isInteger(contextSize) || contextSize <= 0) {
+    throw new Error("O contexto precisa guardar pelo menos um token.");
+  }
+
+  const sequence = [1, ...encodeKnownText(vocabulary, text), 2];
+  const examples: LanguageExample[] = [];
+
+  for (let index = 1; index < sequence.length; index++) {
+    const targetId = sequence[index];
+
+    if (targetId === undefined) {
+      throw new Error("Falta o próximo token nesta posição da frase.");
+    }
+
+    examples.push({
+      contextIds: sequence.slice(Math.max(0, index - contextSize), index),
+      targetId,
+    });
+  }
+
+  return examples;
+}
+
+export function languageExamplesError(
+  model: LanguageModel,
+  examples: readonly LanguageExample[],
+): number {
+  if (examples.length === 0) {
+    return 0;
+  }
+
+  let total = 0;
+
+  for (const example of examples) {
+    const { outputs } = languageForward(model, example.contextIds);
+
+    for (let tokenId = 0; tokenId < outputs.length; tokenId++) {
+      const expected = tokenId === example.targetId ? 1 : 0;
+      const difference = (outputs[tokenId] ?? 0) - expected;
+      total += difference * difference;
+    }
+  }
+
+  return total / (examples.length * model.network.outputNeurons.length);
+}
+
+export function trainLanguageExamples(
+  model: LanguageModel,
+  examples: readonly LanguageExample[],
+  learningRate: number,
+  epochs: number,
+): LanguageTrainingResult {
+  const errorBefore = languageExamplesError(model, examples);
+
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (const example of examples) {
+      if (
+        example.targetId < 0 ||
+        example.targetId >= model.network.outputNeurons.length ||
+        example.contextIds.some(
+          (tokenId) =>
+            tokenId < 0 || tokenId >= model.embedding.vectors.length,
+        )
+      ) {
+        throw new Error("A lição tem token fora do vocabulário do modelo.");
+      }
+
+      const { inputs, hidden, outputs } = languageForward(
+        model,
+        example.contextIds,
+      );
+
+      const outputDeltas = outputs.map((output, tokenId) => {
+        const expected = tokenId === example.targetId ? 1 : 0;
+        return 2 * (output - expected) * output * (1 - output);
+      });
+
+      const hiddenDeltas = hidden.map((activation, hiddenIndex) => {
+        const received = model.network.outputNeurons.reduce(
+          (sum, neuron, tokenId) =>
+            sum +
+            (outputDeltas[tokenId] ?? 0) *
+              (neuron.weights[hiddenIndex] ?? 0),
+          0,
+        );
+        return received * activation * (1 - activation);
+      });
+
+      const inputDeltas = inputs.map((_, inputIndex) =>
+        model.network.hiddenNeurons.reduce(
+          (sum, neuron, hiddenIndex) =>
+            sum +
+            (hiddenDeltas[hiddenIndex] ?? 0) *
+              (neuron.weights[inputIndex] ?? 0),
+          0,
+        ),
+      );
+
+      for (let tokenId = 0; tokenId < model.network.outputNeurons.length; tokenId++) {
+        const neuron = model.network.outputNeurons[tokenId];
+
+        if (!neuron) {
+          continue;
+        }
+
+        neuron.bias -= learningRate * (outputDeltas[tokenId] ?? 0);
+
+        for (let hiddenIndex = 0; hiddenIndex < neuron.weights.length; hiddenIndex++) {
+          neuron.weights[hiddenIndex] =
+            (neuron.weights[hiddenIndex] ?? 0) -
+            learningRate *
+              (outputDeltas[tokenId] ?? 0) *
+              (hidden[hiddenIndex] ?? 0);
+        }
+      }
+
+      for (let hiddenIndex = 0; hiddenIndex < model.network.hiddenNeurons.length; hiddenIndex++) {
+        const neuron = model.network.hiddenNeurons[hiddenIndex];
+
+        if (!neuron) {
+          continue;
+        }
+
+        neuron.bias -= learningRate * (hiddenDeltas[hiddenIndex] ?? 0);
+
+        for (let inputIndex = 0; inputIndex < neuron.weights.length; inputIndex++) {
+          neuron.weights[inputIndex] =
+            (neuron.weights[inputIndex] ?? 0) -
+            learningRate *
+              (hiddenDeltas[hiddenIndex] ?? 0) *
+              (inputs[inputIndex] ?? 0);
+        }
+      }
+
+      for (const tokenId of example.contextIds) {
+        const vector = model.embedding.vectors[tokenId];
+
+        if (!vector) {
+          continue;
+        }
+
+        for (let inputIndex = 0; inputIndex < vector.length; inputIndex++) {
+          vector[inputIndex] =
+            (vector[inputIndex] ?? 0) -
+            (learningRate * (inputDeltas[inputIndex] ?? 0)) /
+              example.contextIds.length;
+        }
+      }
+    }
+  }
+
+  const errorAfter = languageExamplesError(model, examples);
+
+  return { errorBefore, errorAfter };
+}
+
+export function learnLanguageText(
+  model: LanguageModel,
+  vocabulary: Vocabulary,
+  text: string,
+  contextSize: number,
+  learningRate: number,
+  epochs: number,
+): LanguageTrainingResult {
+  encodeText(vocabulary, text);
+  ensureLanguageModelVocabulary(model, vocabulary);
+
+  const examples = buildLanguageExamples(vocabulary, text, contextSize);
+
+  return trainLanguageExamples(model, examples, learningRate, epochs);
 }
