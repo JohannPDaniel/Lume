@@ -13,6 +13,8 @@ export const config = {
   languageContextSize: 8,
   languageModelPath: "data/language-model.json",
   languageModelSeedPath: "data/language-model.seed.json",
+  languageMemoryPath: "data/language-memory.json",
+  languageMemorySeedPath: "data/language-memory.seed.json",
   learningRate: 0.5,
   epochs: 20000,
 };
